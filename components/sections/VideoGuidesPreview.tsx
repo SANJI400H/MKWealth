@@ -41,7 +41,7 @@ function GuidePreview({ title, poster }: { title: string; poster: string }) {
   );
 }
 
-/** Homepage stills from the gated series. The only action is Watch Free Guide. */
+/** Homepage stills from the gated series. The only action is Free Guide. */
 export default function VideoGuidesPreview() {
   return (
     <section id="video-guides" className="section-pad bg-paper" aria-label="Video Guides">
@@ -72,7 +72,7 @@ export default function VideoGuidesPreview() {
 
         <RevealOnScroll className="mt-8">
           <Link href="/guide" className="btn-ghost-dark">
-            Watch Free Guide →
+            Free Guide
           </Link>
         </RevealOnScroll>
       </div>

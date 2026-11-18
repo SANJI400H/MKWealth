@@ -91,7 +91,7 @@ export default function ToolsPage() {
             <h3 className="font-display text-xl font-bold text-ink">Investor Guide</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">Private library. Qualify for access.</p>
             <Link href="/guide" className="mt-4 inline-flex text-sm font-semibold text-maroon hover:underline">
-              Watch Free Guide
+              Free Guide
             </Link>
           </li>
         </ul>
@@ -100,7 +100,7 @@ export default function ToolsPage() {
       <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
         <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
         <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-          Watch Free Guide
+          Free Guide
         </Link>
       </div>
     </main>

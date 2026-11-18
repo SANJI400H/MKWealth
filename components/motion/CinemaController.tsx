@@ -10,6 +10,7 @@ import {
  useState,
  type ReactNode,
 } from "react";
+import { hasCinemaPlayed, markCinemaPlayed } from "@/components/motion/cinemaSession";
 
 /** Video cinema acts, cue play/final on arrive */
 export const CINEMA_IDS = ["home", "about", "services"] as const;
@@ -155,6 +156,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
 
  const markPlayed = useCallback((id: CinemaId) => {
  playedRef.current.add(id);
+ markCinemaPlayed(id);
  }, []);
 
  const emitCue = useCallback((id: CinemaId, mode: CinemaArriveMode) => {
@@ -163,9 +165,12 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  }, []);
 
  useEffect(() => {
+ for (const id of CINEMA_IDS) {
+ if (hasCinemaPlayed(id)) playedRef.current.add(id);
+ }
  indexRef.current = 0;
  window.scrollTo({ top: 0, behavior: "auto" });
- emitCue("home", "play");
+ emitCue("home", hasCinemaPlayed("home") ? "final" : "play");
 
  const goSnap = (index: number, prefer: CinemaArriveMode) => {
  if (index < 0 || index >= OPENING_SNAP_IDS.length) return;

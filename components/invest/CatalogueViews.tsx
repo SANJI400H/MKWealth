@@ -163,7 +163,7 @@ export function InvestCatalogueHub() {
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
           <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-            Watch Free Guide
+            Free Guide
           </Link>
           <Link href="/tools" className="btn-ghost-dark w-full justify-center sm:w-auto">
             Tools
@@ -200,7 +200,7 @@ export function ShelfListing({ shelfId }: { shelfId: ShelfId }) {
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
           <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-            Watch Free Guide
+            Free Guide
           </Link>
           <Link href="/invest" className="btn-ghost-dark w-full justify-center sm:w-auto">
             Invest
@@ -300,7 +300,7 @@ export function ProjectListing({ project }: { project: CatalogueProject }) {
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
           <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-            Watch Free Guide
+            Free Guide
           </Link>
           <Link href={shelf.href} className="btn-ghost-dark w-full justify-center sm:w-auto">
             All {shelf.name}

@@ -24,7 +24,7 @@ export default function Contact() {
           <div className="cta-row w-full">
             <BookMeetingLink href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto" />
             <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-              Watch Free Guide
+              Free Guide
             </Link>
             <WhatsAppLink
               message="Hi Morgan, I'd like to book a 30-minute property strategy session."

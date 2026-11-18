@@ -18,6 +18,12 @@ export function middleware(request: NextRequest) {
       host === `www.${new URL(guideUrl!).host}`);
 
   if (isGuideHost) {
+    if (pathname === "/") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/guide";
+      return NextResponse.rewrite(url);
+    }
+
     const allowed =
       pathname.startsWith("/guide") ||
       pathname.startsWith("/api/guide") ||

@@ -1,18 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { siteConfig } from "@/lib/site-config";
 
 type GuideItem = { id: string; title: string; index: number };
 
 /**
- * Ordered private player. The video element points at the same-origin media
+ * One private video at a time. The element points at the same-origin media
  * route, which checks the guide cookie. Storage paths never reach the browser.
+ * The series ends on a thank-you screen after the last video finishes.
  */
 export default function GuideExperience() {
   const [guides, setGuides] = useState<GuideItem[] | null>(null);
   const [error, setError] = useState("");
   const [index, setIndex] = useState(0);
+  const [finished, setFinished] = useState(false);
   const started = useRef(new Set<string>());
   const armed = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,7 +44,7 @@ export default function GuideExperience() {
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !current) return;
+    if (!video || !current || finished) return;
     const src = `/api/guide/media/${current.id}`;
     let destroyed = false;
     let hls: { destroy: () => void } | null = null;
@@ -79,7 +81,7 @@ export default function GuideExperience() {
       video.removeAttribute("src");
       video.load();
     };
-  }, [current]);
+  }, [current, finished]);
 
   const report = useCallback((videoId: string, event: "start" | "progress" | "complete", video: HTMLVideoElement | null) => {
     const positionSec = video && Number.isFinite(video.currentTime) ? video.currentTime : null;
@@ -92,45 +94,68 @@ export default function GuideExperience() {
     }).catch(() => undefined);
   }, []);
 
-  const playIndex = (next: number) => {
-    if (!guides || next < 0 || next >= guides.length) return;
-    lastProgress.current = 0;
-    setIndex(next);
-  };
-
   if (error) {
     return (
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-20 text-center">
-        <p className="text-ink-muted">{error}</p>
-        <Link href="/guide" className="font-semibold text-maroon hover:underline">
-          Back to the gate
-        </Link>
+        <p className="text-silver">{error}</p>
       </div>
     );
   }
 
-  if (!guides || !current) {
+  if (!guides) {
     return (
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-20 text-center text-ink-muted">
-        Loading the guides…
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-4 px-6 py-16">
+        <div className="aspect-video w-full animate-pulse rounded-2xl bg-white/10" />
+        <p className="text-center text-sm text-silver">Loading the series…</p>
+      </div>
+    );
+  }
+
+  if (guides.length === 0 || !current) {
+    return (
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 py-20 text-center text-silver">
+        No guides are available yet.
+      </div>
+    );
+  }
+
+  if (finished) {
+    return (
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-20 text-center">
+        <img src="/images/mk-logo.png" alt="" width={96} height={70} className="h-16 w-auto object-contain" />
+        <h1 className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">Thank you</h1>
+        <p className="max-w-md text-base leading-relaxed text-silver">
+          You have watched the private series. Morgan has your details and will take it from here.
+        </p>
+        <a href={siteConfig.siteUrl} className="btn-primary">
+          Back to Morgan Kaiser
+        </a>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-14">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-10">
+      <div className="flex gap-1.5" aria-hidden>
+        {guides.map((guide, guideIndex) => (
+          <span
+            key={guide.id}
+            className={`h-0.5 flex-1 rounded-full ${guideIndex <= index ? "bg-maroon" : "bg-white/15"}`}
+          />
+        ))}
+      </div>
       <div>
-        <p className="eyebrow">Private Investor Guide</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{current.title}</h1>
-        <p className="mt-2 text-sm text-ink-muted">
-          {index + 1} of {guides.length}. The next guide starts when this one ends.
+        <p className="text-sm text-silver">
+          {index + 1} of {guides.length}
         </p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-paper sm:text-4xl">{current.title}</h1>
+        <p className="mt-2 text-sm text-silver">The next guide starts when this one ends.</p>
       </div>
 
       <video
         key={current.id}
         ref={videoRef}
-        className="aspect-video w-full bg-ink"
+        className="aspect-video w-full rounded-2xl bg-ink ring-1 ring-white/15"
         controls
         playsInline
         preload="metadata"
@@ -148,32 +173,14 @@ export default function GuideExperience() {
         }}
         onEnded={(event) => {
           report(current.id, "complete", event.currentTarget);
-          if (index < guides.length - 1) playIndex(index + 1);
+          lastProgress.current = 0;
+          if (index < guides.length - 1) {
+            setIndex(index + 1);
+            return;
+          }
+          setFinished(true);
         }}
       />
-
-      <ol className="grid gap-2">
-        {guides.map((guide) => {
-          const active = guide.id === current.id;
-          return (
-            <li key={guide.id}>
-              <button
-                type="button"
-                onClick={() => playIndex(guide.index)}
-                className={`flex w-full items-center justify-between rounded-md border px-4 py-3 text-left ${
-                  active ? "border-ink bg-ink text-paper" : "border-ink/10 bg-paper text-ink hover:border-ink/30"
-                }`}
-                aria-current={active ? "true" : undefined}
-              >
-                <span className="font-display font-bold">{guide.title}</span>
-                <span className={`text-xs ${active ? "text-paper/70" : "text-ink-muted"}`}>
-                  {String(guide.index + 1).padStart(2, "0")}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }

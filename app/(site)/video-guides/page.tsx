@@ -80,7 +80,7 @@ export default function VideoGuidesPage() {
           <p className="mt-4 text-sm text-ink-muted">
             Prefer the private Investor Guide library?{" "}
             <Link href="/guide" className="font-semibold text-maroon hover:underline">
-              Qualify for access →
+              Free Guide
             </Link>
           </p>
         </section>

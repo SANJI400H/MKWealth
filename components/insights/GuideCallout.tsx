@@ -19,7 +19,7 @@ export default function GuideCallout() {
           Analyse an investment
         </Link>
         <Link href="/guide" className="btn-ghost-dark justify-center">
-          Download free guide
+          Free Guide
         </Link>
       </div>
     </div>

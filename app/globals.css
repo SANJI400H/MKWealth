@@ -74,8 +74,24 @@ a:focus:not(:focus-visible) {
   animation: pill-shift-neon 0.68s ease-out both;
 }
 
+@keyframes guide-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.guide-rise {
+  animation: guide-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .pill-shift-neon {
+  .pill-shift-neon,
+  .guide-rise {
     animation: none;
   }
 }

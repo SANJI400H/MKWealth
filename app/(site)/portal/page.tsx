@@ -67,7 +67,7 @@ export default function PortalPage() {
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-              Investor Guide
+              Free Guide
             </Link>
             <Link href="/strategy-session" className="btn-ghost-dark w-full justify-center sm:w-auto">
               Strategy session

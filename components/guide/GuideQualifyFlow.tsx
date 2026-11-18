@@ -34,10 +34,11 @@ const fieldClass =
 
 type Props = {
   onApproved: () => void;
+  className?: string;
 };
 
 /** Qualification → pending (Morgan approve) or immediate unlock when GUIDE_AUTO_APPROVE. */
-export default function GuideQualifyFlow({ onApproved }: Props) {
+export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(empty);
   const [error, setError] = useState("");
@@ -131,9 +132,9 @@ export default function GuideQualifyFlow({ onApproved }: Props) {
 
   if (pending) {
     return (
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-20 text-center">
+      <div className={className ?? "mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-20 text-center"}>
         <p className="eyebrow">Application received</p>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Pending Morgan’s review</h1>
+        <h1 id="guide-form-title" className="font-display text-3xl font-bold text-ink sm:text-4xl">Pending Morgan’s review</h1>
         <p className="text-ink-muted">
           Your details are saved. If this screen stays up, refresh the page. A saved application opens the
           guides on this browser.
@@ -143,10 +144,10 @@ export default function GuideQualifyFlow({ onApproved }: Props) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-6 py-14">
+    <div className={className ?? "mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-6 py-14"}>
       <div>
         <p className="eyebrow">Private Investor Guide</p>
-        <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{step.title}</h1>
+        <h1 id="guide-form-title" className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{step.title}</h1>
         <p className="mt-3 text-ink-muted">{step.subtitle}</p>
         <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-ink/10">
           <div className="h-full bg-maroon transition-all duration-300" style={{ width: `${progress}%` }} />

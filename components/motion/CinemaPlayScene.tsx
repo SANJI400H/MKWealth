@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCinemaCue, type CinemaId } from "@/components/motion/CinemaController";
+import { hasCinemaPlayed, markCinemaPlayedIfHeld, noteCinemaStarted } from "@/components/motion/cinemaSession";
 import { holdNavForVideo } from "@/components/motion/navPlayback";
 
 type Phase = "idle" | "playing" | "done";
@@ -116,6 +117,11 @@ export default function CinemaPlayScene({
 
   const startPlay = useCallback(
     async (opts?: { fromStart?: boolean }) => {
+      if (hasCinemaPlayed(actId)) {
+        showFinal();
+        return;
+      }
+      noteCinemaStarted(actId);
       if (reduced) {
         showFinal();
         return;
@@ -154,8 +160,15 @@ export default function CinemaPlayScene({
         showFinal();
       }
     },
-    [reduced, showFinal],
+    [actId, reduced, showFinal],
   );
+
+  useLayoutEffect(() => {
+    if (!hasCinemaPlayed(actId)) return;
+    showFinal();
+  }, [actId, showFinal]);
+
+  useEffect(() => () => markCinemaPlayedIfHeld(actId), [actId]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

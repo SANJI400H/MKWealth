@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BookMeetingLink from "@/components/ui/BookMeetingLink";
 import { siteConfig } from "@/lib/site-config";
+import {
+  hasCinemaPlayed,
+  markCinemaPlayed,
+  markCinemaPlayedIfHeld,
+  noteCinemaStarted,
+} from "@/components/motion/cinemaSession";
 import { holdNavForVideo } from "@/components/motion/navPlayback";
 import { videoActs } from "@/content/videos";
 
@@ -18,12 +24,34 @@ export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [settled, setSettled] = useState(false);
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+  useLayoutEffect(() => {
+    if (hasCinemaPlayed("home")) {
+      videoRef.current?.pause();
       setSettled(true);
       return;
     }
+
+    noteCinemaStarted("home");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      markCinemaPlayed("home");
+      setSettled(true);
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    void video.play().catch(() => {
+      markCinemaPlayed("home");
+      setSettled(true);
+    });
+
+    return () => markCinemaPlayedIfHeld("home");
+  }, []);
+
+  useEffect(() => {
+    if (hasCinemaPlayed("home")) return;
     const timer = window.setTimeout(() => setSettled(true), 7000);
     return () => window.clearTimeout(timer);
   }, []);
@@ -35,6 +63,7 @@ export default function Hero() {
 
   useEffect(() => {
     if (!settled) return;
+    markCinemaPlayed("home");
     videoRef.current?.pause();
   }, [settled]);
 
@@ -48,7 +77,6 @@ export default function Hero() {
       <video
         ref={videoRef}
         src={videoActs.act1.src}
-        autoPlay
         muted
         playsInline
         preload="auto"
@@ -86,7 +114,7 @@ export default function Hero() {
             <div className="cta-row mt-5 w-full md:justify-start">
               <BookMeetingLink href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto" />
               <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">
-                Watch Free Guide
+                Free Guide
               </Link>
             </div>
           </div>
