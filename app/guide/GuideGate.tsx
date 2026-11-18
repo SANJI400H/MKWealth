@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import GuideExperience from "./GuideExperience";
 import GuideQualifyFlow from "@/components/guide/GuideQualifyFlow";
 import BrandLogo from "@/components/ui/BrandLogo";
+import { siteConfig } from "@/lib/site-config";
 import { useRouter } from "next/navigation";
 
 type Props = {
@@ -42,8 +43,16 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,17,17,0.15),#111111_82%)]" />
       </div>
 
-      <header className="relative z-10 flex h-16 items-center px-6 sm:px-10">
-        <BrandLogo size="nav" />
+      <header className="relative z-10 flex h-16 items-center justify-between gap-4 px-6 sm:px-10">
+        <a href={siteConfig.siteUrl} className="inline-flex" aria-label="Back to Morgan Kaiser">
+          <BrandLogo size="nav" />
+        </a>
+        <a
+          href={siteConfig.siteUrl}
+          className="inline-flex min-h-9 items-center rounded-full border border-white/25 px-4 text-[12px] font-semibold text-paper hover:border-white/70"
+        >
+          Back to website
+        </a>
       </header>
 
       {unlocked ? (
@@ -83,15 +92,20 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
             aria-labelledby="guide-form-title"
             className="guide-rise relative flex max-h-[min(88dvh,860px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-paper text-ink shadow-[0_24px_80px_rgba(17,17,17,0.45)]"
           >
-            <div className="flex items-center justify-between border-b border-silver/80 px-5 py-3 sm:px-7">
+            <div className="flex items-center justify-between gap-4 border-b border-silver/80 px-5 py-3 sm:px-7">
               <BrandLogo size="nav" />
-              <button
-                type="button"
-                className="text-sm font-semibold text-ink-muted hover:text-maroon"
-                onClick={() => setFormOpen(false)}
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-4">
+                <a href={siteConfig.siteUrl} className="text-sm font-semibold text-ink-muted hover:text-maroon">
+                  Back to website
+                </a>
+                <button
+                  type="button"
+                  className="text-sm font-semibold text-ink-muted hover:text-maroon"
+                  onClick={() => setFormOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
             </div>
             <div className="overflow-y-auto px-5 py-6 sm:px-7">
               {error === "invalid" ? (

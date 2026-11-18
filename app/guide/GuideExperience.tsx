@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/site-config";
 
 type GuideItem = { id: string; title: string; index: number };
@@ -8,13 +10,16 @@ type GuideItem = { id: string; title: string; index: number };
 /**
  * One private video at a time. The element points at the same-origin media
  * route, which checks the guide cookie. Storage paths never reach the browser.
- * The series ends on a thank-you screen after the last video finishes.
+ * The series ends on a newsletter consent screen, then returns to the main site.
  */
 export default function GuideExperience() {
   const [guides, setGuides] = useState<GuideItem[] | null>(null);
   const [error, setError] = useState("");
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState("");
   const started = useRef(new Set<string>());
   const armed = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -83,6 +88,55 @@ export default function GuideExperience() {
     };
   }, [current, finished]);
 
+  const showNext = () => {
+    if (!guides) return;
+    if (index >= guides.length - 1) {
+      setFinished(true);
+      return;
+    }
+    lastProgress.current = 0;
+    setIndex(index + 1);
+  };
+
+  const showPrevious = () => {
+    setJoinError("");
+    if (finished) {
+      lastProgress.current = 0;
+      setFinished(false);
+      return;
+    }
+    if (index === 0) return;
+    lastProgress.current = 0;
+    setIndex(index - 1);
+  };
+
+  const leaveForSite = () => {
+    window.location.assign(siteConfig.siteUrl);
+  };
+
+  const joinList = async () => {
+    if (!consent || joining) return;
+    setJoinError("");
+    setJoining(true);
+    try {
+      const response = await fetch("/api/guide/newsletter", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setJoinError(data.error || "The signup could not be saved. Try again.");
+        return;
+      }
+      trackEvent("newsletter_signup", { funnel: "guide_complete" });
+      leaveForSite();
+    } catch {
+      setJoinError("Network error. Try again, or go back to the website.");
+    } finally {
+      setJoining(false);
+    }
+  };
+
   const report = useCallback((videoId: string, event: "start" | "progress" | "complete", video: HTMLVideoElement | null) => {
     const positionSec = video && Number.isFinite(video.currentTime) ? video.currentTime : null;
     const durationSec = video && Number.isFinite(video.duration) ? video.duration : null;
@@ -96,8 +150,11 @@ export default function GuideExperience() {
 
   if (error) {
     return (
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 px-6 py-20 text-center">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 px-6 py-20 text-center">
         <p className="text-silver">{error}</p>
+        <a href={siteConfig.siteUrl} className={outlineButton}>
+          Back to website
+        </a>
       </div>
     );
   }
@@ -121,18 +178,44 @@ export default function GuideExperience() {
 
   if (finished) {
     return (
-      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-6 px-6 py-20 text-center">
-        <img src="/images/mk-logo.png" alt="" width={96} height={70} className="h-16 w-auto object-contain" />
-        <h1 className="font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">Thank you</h1>
-        <p className="max-w-md text-base leading-relaxed text-silver">
-          You have watched the private series. Morgan has your details and will take it from here.
-        </p>
-        <a href={siteConfig.siteUrl} className="btn-primary">
-          Back to Morgan Kaiser
-        </a>
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-6 py-16">
+        <div>
+          <p className="text-sm text-silver">Series complete</p>
+          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">
+            Stay on Morgan&apos;s list
+          </h1>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-silver">
+            The private series is finished. Morgan can email you when a market note is worth your time.
+            Joining is separate from the details you already gave.
+          </p>
+        </div>
+        <label className="flex items-start gap-3 text-left text-sm leading-relaxed text-paper">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 accent-maroon"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+          />
+          <span>Yes, email me those notes.</span>
+        </label>
+        {joinError ? <p className="text-sm text-maroon">{joinError}</p> : null}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <button type="button" className="btn-primary w-full justify-center disabled:opacity-50 sm:w-auto" disabled={!consent || joining} onClick={() => void joinList()}>
+            {joining ? "Saving…" : "Join the list"}
+          </button>
+          <button type="button" className={outlineButton} onClick={leaveForSite}>
+            Back to website
+          </button>
+          <button type="button" className={outlineButton} onClick={showPrevious}>
+            <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
+            Previous
+          </button>
+        </div>
       </div>
     );
   }
+
+  const onLast = index >= guides.length - 1;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-6 py-10">
@@ -149,7 +232,6 @@ export default function GuideExperience() {
           {index + 1} of {guides.length}
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-paper sm:text-4xl">{current.title}</h1>
-        <p className="mt-2 text-sm text-silver">The next guide starts when this one ends.</p>
       </div>
 
       <video
@@ -173,14 +255,25 @@ export default function GuideExperience() {
         }}
         onEnded={(event) => {
           report(current.id, "complete", event.currentTarget);
-          lastProgress.current = 0;
-          if (index < guides.length - 1) {
-            setIndex(index + 1);
-            return;
-          }
-          setFinished(true);
+          showNext();
         }}
       />
+
+      <div className={`flex flex-col gap-3 sm:flex-row sm:items-center ${index > 0 ? "sm:justify-between" : "sm:justify-end"}`}>
+        {index > 0 ? (
+          <button type="button" className={outlineButton} onClick={showPrevious}>
+            <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
+            Previous
+          </button>
+        ) : null}
+        <button type="button" className="btn-primary w-full justify-center gap-1.5 sm:w-auto" onClick={showNext}>
+          {onLast ? "Finish" : "Next"}
+          {onLast ? null : <ChevronRight size={16} strokeWidth={1.5} aria-hidden />}
+        </button>
+      </div>
     </div>
   );
 }
+
+const outlineButton =
+  "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-white/25 px-6 text-[13px] font-semibold text-paper transition hover:border-white/70 sm:w-auto";
