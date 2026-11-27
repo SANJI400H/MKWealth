@@ -2,9 +2,9 @@
 const isDevCommand =
   process.argv.includes("dev") || process.env.npm_lifecycle_event === "dev";
 
-/** Temporary client dashboard. Same fallback as lib/site-config.ts. */
+/** Client Portal / Private Desk. Same fallback as lib/site-config.ts. */
 const clientPortalUrl = (
-  process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "https://ml-private-wealth.tiiny.site"
+  process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "https://client.morgankaiser.com"
 ).replace(/\/$/, "");
 
 const nextConfig = {
