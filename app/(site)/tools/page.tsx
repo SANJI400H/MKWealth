@@ -2,18 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import CalculatorToolsCarousel from "@/components/calculators/CalculatorToolsCarousel";
-import VideoGuideCard from "@/components/video/VideoGuideCard";
 import BookMeetingLink from "@/components/ui/BookMeetingLink";
+import MaroonGlassTile from "@/components/ui/MaroonGlassTile";
 import StickySectionNav from "@/components/ui/StickySectionNav";
 import { calculators } from "@/content/calculators";
 import { toolsSectionNav } from "@/content/navigation";
-import { videoGuides } from "@/content/video-guides";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Investment Tools | Morgan Kaiser",
   description:
-    "UAE property calculators. Edit the inputs and read the results on the page.",
+    "UAE property calculators, the investor guide, and the True Cost worksheet for international buyers.",
   path: "/tools",
 });
 
@@ -43,18 +42,25 @@ export default function ToolsPage() {
 
       <section id="overview" className="pt-10" style={sectionAnchor}>
         <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Tools</h1>
-        <p className="mt-3 text-lg text-ink-muted">Calculators and video guides for working the numbers.</p>
-        <p className="body-copy mt-8">
-          Browse the calculators and edit the inputs. Results stay on the page. The video guides play when you click.
+        <p className="mt-3 text-lg text-ink-muted">
+          Calculators, the investor guide, and the True Cost worksheet.
         </p>
-        <dl className="mt-8 grid gap-3 sm:grid-cols-2">
+        <p className="body-copy mt-8">
+          Work the numbers first. Unlock the private investor series when you are ready, then run the buying-cost
+          checklist before you trust a brochure figure.
+        </p>
+        <dl className="mt-8 grid gap-3 sm:grid-cols-3">
           <div className="border border-silver bg-surface px-4 py-4">
             <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Calculators</dt>
             <dd className="mt-2 font-display text-lg font-bold text-ink">{liveCalculators.length} open</dd>
           </div>
           <div className="border border-silver bg-surface px-4 py-4">
-            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Video guides</dt>
-            <dd className="mt-2 font-display text-lg font-bold text-ink">{videoGuides.length} films</dd>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Investor Guide</dt>
+            <dd className="mt-2 font-display text-lg font-bold text-ink">Private series</dd>
+          </div>
+          <div className="border border-silver bg-surface px-4 py-4">
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">True Cost</dt>
+            <dd className="mt-2 font-display text-lg font-bold text-ink">Worksheet</dd>
           </div>
         </dl>
       </section>
@@ -65,36 +71,34 @@ export default function ToolsPage() {
         <CalculatorToolsCarousel />
       </section>
 
-      <section id="video-guides" className="page-block space-y-4" style={sectionAnchor}>
-        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Video guides</h2>
-        <p className="body-copy">Short guides. The player starts only when you click play.</p>
-        <ul className="grid gap-6 sm:grid-cols-2">
-          {videoGuides.map((guide) => (
-            <li key={guide.id}>
-              <VideoGuideCard guide={guide} />
-            </li>
-          ))}
-        </ul>
+      <section id="investor-guide" className="page-block space-y-4" style={sectionAnchor}>
+        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Investor Guide</h2>
+        <p className="body-copy">Private briefings for qualified investors. Unlock once; access stays on this device.</p>
+        <MaroonGlassTile href="/guide" index={0} className="max-w-xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">Private series</p>
+          <h3 className="mt-3 font-display text-2xl font-bold text-white">The investor guide</h3>
+          <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
+            Qualify with name, email, and WhatsApp. The series opens after approval — no YouTube embeds on this page.
+          </p>
+          <span className="mt-6 inline-flex text-sm font-semibold text-white transition group-hover:translate-x-1 group-hover:underline">
+            Free Guide →
+          </span>
+        </MaroonGlassTile>
       </section>
 
-      <section className="page-block">
-        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Also in tools</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          <li className="card-lift border border-silver bg-paper px-5 py-5">
-            <h3 className="font-display text-xl font-bold text-ink">True Cost worksheet</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">Buying costs before you reserve.</p>
-            <Link href="/true-cost" className="mt-4 inline-flex text-sm font-semibold text-maroon hover:underline">
-              Open worksheet
-            </Link>
-          </li>
-          <li className="card-lift border border-silver bg-paper px-5 py-5">
-            <h3 className="font-display text-xl font-bold text-ink">Investor Guide</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">Private library. Qualify for access.</p>
-            <Link href="/guide" className="mt-4 inline-flex text-sm font-semibold text-maroon hover:underline">
-              Free Guide
-            </Link>
-          </li>
-        </ul>
+      <section id="true-cost" className="page-block space-y-4" style={sectionAnchor}>
+        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">True Cost Worksheet</h2>
+        <p className="body-copy">A one-page checklist for international investors, before you trust a brochure number.</p>
+        <MaroonGlassTile href="/true-cost" index={1} className="max-w-xl">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">Buying costs</p>
+          <h3 className="mt-3 font-display text-2xl font-bold text-white">True Cost of Buying in Dubai</h3>
+          <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
+            Unlock the worksheet with your details, then work through fees, timing, and capital before you reserve.
+          </p>
+          <span className="mt-6 inline-flex text-sm font-semibold text-white transition group-hover:translate-x-1 group-hover:underline">
+            Open worksheet →
+          </span>
+        </MaroonGlassTile>
       </section>
 
       <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">

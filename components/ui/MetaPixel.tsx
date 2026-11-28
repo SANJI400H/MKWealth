@@ -1,27 +1,47 @@
+"use client";
+
 import Script from "next/script";
+import { useEffect, useState } from "react";
+import { consentAllows, parseConsentCookie } from "@/lib/consent";
 import { siteConfig } from "@/lib/site-config";
 
-/** Meta Pixel. Renders nothing until a numeric pixel ID is configured. */
+/** Meta Pixel — loads only after marketing consent. Noscript image only for no-JS browsers. */
 export default function MetaPixel() {
   const pixelId = siteConfig.metaPixelId;
+  const [allowed, setAllowed] = useState(false);
+
+  useEffect(() => {
+    const read = () => {
+      const raw = document.cookie.match(/(?:^|; )mk_consent=([^;]*)/)?.[1] ?? null;
+      setAllowed(consentAllows(parseConsentCookie(raw), "marketing"));
+    };
+    read();
+    window.addEventListener("mk:consent", read);
+    return () => window.removeEventListener("mk:consent", read);
+  }, []);
+
   if (!/^\d+$/.test(pixelId)) return null;
 
   return (
     <>
-      <Script id="meta-pixel" strategy="afterInteractive">
-        {`
-          !function(f,b,e,v,n,t,s)
-          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)}(window, document,'script',
-          'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '${pixelId}');
-          fbq('track', 'PageView');
-        `}
-      </Script>
+      {allowed ? (
+        <Script id="meta-pixel" strategy="afterInteractive">
+          {`
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('consent', 'grant');
+            fbq('init', '${pixelId}');
+            fbq('track', 'PageView');
+          `}
+        </Script>
+      ) : null}
+      {/* Real noscript only — browsers with JS never request this image (fixes D6). */}
       <noscript>
         <img
           height="1"

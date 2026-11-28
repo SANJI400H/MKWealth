@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BrandLogo from "@/components/ui/BrandLogo";
 import SocialIcons from "@/components/ui/SocialIcons";
+import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 import { footerNav } from "@/content/navigation";
 import { siteConfig } from "@/lib/site-config";
 
@@ -53,6 +54,12 @@ export default function SiteFooter() {
           Educational content only. Not legal, tax, or financial advice. See{" "}
           <Link href="/disclaimer" className="underline-offset-2 hover:underline">
             Disclaimer
+          </Link>
+          .{" "}
+          <CookieSettingsButton className="underline underline-offset-2 hover:text-ink" />
+          {" · "}
+          <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">
+            Privacy
           </Link>
           .
         </p>

@@ -21,14 +21,21 @@ export default function PrivacyPage() {
  email, phone, and investment details) to respond to enquiries and provide requested services.
  </p>
  <p>
- We may use email and messaging providers to notify us of leads. Analytics tools (such as Meta Pixel or
- Google Analytics) may collect usage data when configured. We do not sell your personal information.
+ We may use email and messaging providers to notify us of leads. With your cookie preferences, analytics
+ tools (such as Google Analytics / Tag Manager, Microsoft Clarity) and marketing tools (such as Meta Pixel
+ and Conversions API) may collect usage data. We do not sell your personal information.
  </p>
  <p>
- Contact: use the WhatsApp or email channels published on this site to request access, correction, or
- deletion where applicable under relevant law.
+ First-party cookies may identify a returning browser so we can join your enquiry to earlier site activity
+ (visitor id and attribution). You can change non-essential cookie choices via Cookie settings in the footer.
  </p>
- {/* Counsel still needs to approve the UAE privacy wording. */}
+ <p>
+ Contact: use the WhatsApp channel on this site, or the public email listed once published, to request
+ access, correction, or deletion where applicable under relevant law (including UAE PDPL and, where they
+ apply, UK/EU GDPR). A fuller policy and cookie notice are in progress — counsel sign-off is required before
+ launch wording is treated as final.
+ </p>
+ {/* Counsel still needs to approve the UAE privacy wording. See docs/OWNER-INPUTS.md */}
  </div>
  </main>
  </>

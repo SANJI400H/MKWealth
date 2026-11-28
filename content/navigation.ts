@@ -73,9 +73,8 @@ export const primaryNav: NavGroup[] = [
  links: [
  { label: "Overview", href: "/tools", description: "Calculators for underwriting" },
  { label: "Calculators", href: "/tools#calculators", description: "True yield, costs, mortgage, plans" },
- { label: "Video Guides", href: "/tools#video-guides", description: "Short educational videos" },
- { label: "True Cost worksheet", href: "/true-cost", description: "Buying costs before you reserve" },
- { label: "Investor Guide", href: "/guide", description: "Private library. Qualify for access" },
+ { label: "Investor Guide", href: "/tools#investor-guide", description: "Private library. Qualify for access" },
+ { label: "True Cost worksheet", href: "/tools#true-cost", description: "Buying costs before you reserve" },
  ],
  },
  ],
@@ -129,8 +128,8 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
  links: [
  { label: "Overview", href: "/tools" },
  { label: "Calculators", href: "/tools#calculators" },
- { label: "Video Guides", href: "/tools#video-guides" },
- { label: "True Cost worksheet", href: "/true-cost" },
+ { label: "Investor Guide", href: "/tools#investor-guide" },
+ { label: "True Cost worksheet", href: "/tools#true-cost" },
  ],
  },
  {
@@ -155,6 +154,8 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
  },
 ];
 
+/** Cookie settings is a client control (not a route) — rendered in SiteFooter. */
+
 export const cinemaSectionIds = ["home", "about", "services", "philosophy"] as const;
 
 export type SectionNavItem = { id: string; label: string };
@@ -162,7 +163,8 @@ export type SectionNavItem = { id: string; label: string };
 export const toolsSectionNav: SectionNavItem[] = [
   { id: "overview", label: "Overview" },
   { id: "calculators", label: "Calculators" },
-  { id: "video-guides", label: "Video Guides" },
+  { id: "investor-guide", label: "Investor Guide" },
+  { id: "true-cost", label: "True Cost" },
 ];
 
 export const aboutSectionNav: SectionNavItem[] = [

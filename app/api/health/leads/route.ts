@@ -33,6 +33,7 @@ export async function GET(request: Request) {
     LEAD_NOTIFY_EMAIL: configured("LEAD_NOTIFY_EMAIL"),
     LEAD_FROM_EMAIL: configured("LEAD_FROM_EMAIL"),
     GOOGLE_SHEET: leadSheetConfigured(),
+    GTM: configured("NEXT_PUBLIC_GTM_ID"),
     GA4: configured("NEXT_PUBLIC_GA_MEASUREMENT_ID"),
     META_PIXEL: configured("NEXT_PUBLIC_META_PIXEL_ID"),
   };

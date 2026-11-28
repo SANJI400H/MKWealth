@@ -4,15 +4,15 @@ import { Play } from "lucide-react";
 import EditorialCarousel from "@/components/ui/EditorialCarousel";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
-/** Public stills only. Playback stays behind the /guide gate. */
+/** Public stills only. Playback stays behind the /guide gate. Order matches privateGuides. */
 const guidePreviews = [
-  { id: "guide-01", title: "Guide 01", poster: "/images/guide-previews/guide-01.jpg" },
-  { id: "guide-02", title: "Guide 02", poster: "/images/guide-previews/guide-02.jpg" },
-  { id: "guide-03", title: "Guide 03", poster: "/images/guide-previews/guide-03.jpg" },
-  { id: "guide-04", title: "Guide 04", poster: "/images/guide-previews/guide-04.jpg" },
-  { id: "guide-06", title: "Guide 06", poster: "/images/guide-previews/guide-06.jpg" },
-  { id: "guide-07", title: "Guide 07", poster: "/images/guide-previews/guide-07.jpg" },
-  { id: "guide-08", title: "Guide 08", poster: "/images/guide-previews/guide-08.jpg" },
+  { id: "guide-01", title: "Introduction to UAE", poster: "/images/guide-previews/guide-01.jpg" },
+  { id: "guide-02", title: "Dubai", poster: "/images/guide-previews/guide-02.jpg" },
+  { id: "guide-03", title: "Abu Dhabi", poster: "/images/guide-previews/guide-03.jpg" },
+  { id: "guide-04", title: "Ras Al Khaimah", poster: "/images/guide-previews/guide-04.jpg" },
+  { id: "guide-08", title: "Gross Vs Net", poster: "/images/guide-previews/guide-08.jpg" },
+  { id: "guide-06", title: "How and why you should Leverage", poster: "/images/guide-previews/guide-06.jpg" },
+  { id: "guide-07", title: "Final One", poster: "/images/guide-previews/guide-07.jpg" },
 ] as const;
 
 function GuidePreview({ title, poster }: { title: string; poster: string }) {

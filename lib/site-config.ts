@@ -36,9 +36,15 @@ export const siteConfig = {
   get calendlyUrl() {
     return this.bookingUrl;
   },
-  /** Public Meta Pixel. Env overrides this when NEXT_PUBLIC_META_PIXEL_ID is set. */
-  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "2233994833807604",
-  gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "",
+  /**
+   * Public Meta Pixel. Env only — no hardcoded fallback (D7 / rebuild brief).
+   * Empty string disables the pixel.
+   */
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "",
+  /** Google Tag Manager container. Env overrides; fallback ships the live container. */
+  gtmId: process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-KRVK73NN",
+  gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "",
+  clarityId: process.env.NEXT_PUBLIC_CLARITY_ID?.trim() || "",
   social: {
     instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "https://www.instagram.com/_morgankaiser_/",
     linkedin:

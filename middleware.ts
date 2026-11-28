@@ -28,6 +28,8 @@ export function middleware(request: NextRequest) {
       pathname.startsWith("/guide") ||
       pathname.startsWith("/api/guide") ||
       pathname.startsWith("/api/lead") ||
+      pathname.startsWith("/api/events") ||
+      pathname.startsWith("/api/geo") ||
       pathname.startsWith("/_next") ||
       pathname.startsWith("/images") ||
       pathname === "/favicon.ico" ||

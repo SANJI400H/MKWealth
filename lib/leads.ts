@@ -4,7 +4,9 @@
  */
 
 import { appendLeadToSheet } from "@/lib/lead-sheet";
+import { sendMetaCapiEvent } from "@/lib/meta-capi";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { newEventId } from "@/lib/analytics-ids";
 
 const PHONE_PATTERN = /^\+?[1-9]\d{7,14}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -299,6 +301,26 @@ export async function submitLead(body: LeadInput) {
   const emailed = await notifyByEmail(parsed.payload);
   const sheeted = await appendLeadToSheet(parsed.payload, saved.ok ? saved.id : "");
 
+  // Meta CAPI Lead (non-blocking). Client should send the same event_id when available (Phase 2 forms).
+  const eventId =
+    typeof (body as { event_id?: unknown }).event_id === "string"
+      ? ((body as { event_id: string }).event_id)
+      : newEventId();
+  void sendMetaCapiEvent({
+    eventName: "Lead",
+    eventId,
+    eventSourceUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.morgankaiser.com",
+    allowUserData: true,
+    userData: {
+      email: parsed.payload.email,
+      phone: parsed.payload.phone,
+    },
+    customData: {
+      content_name: parsed.payload.source,
+      lead_id: saved.ok ? saved.id : undefined,
+    },
+  });
+
   return {
     ok: true as const,
     emailed,
@@ -306,5 +328,6 @@ export async function submitLead(body: LeadInput) {
     sheeted,
     leadId: saved.ok ? saved.id : null,
     payload: parsed.payload,
+    eventId,
   };
 }
