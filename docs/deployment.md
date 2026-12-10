@@ -53,7 +53,13 @@ set in `/opt/mkwealth/.env` on the instance:
 SITE_ADDRESS=www.morgankaiser.com, morgankaiser.com
 ```
 
-To add a host (for example `guide.` or `client.`), add it there, point its DNS at the Elastic IP, and recreate Caddy.
+`client.morgankaiser.com` (MK Investor Centre, repo `SANJI400H/mk-investor-centre`) is a second site in the same
+Caddyfile. Its container joins the shared `edge` Docker network as `mk-investor-centre` and deploys from its own repo.
+
+Keep Cloudflare **Always Use HTTPS off**: Caddy redirects HTTP to HTTPS itself, and Let's Encrypt HTTP-01
+issuance and renewal need plain HTTP to reach the origin.
+
+To add another host (for example `guide.`), add a site block, point its DNS at the Elastic IP, and redeploy.
 
 ## Operating the server
 

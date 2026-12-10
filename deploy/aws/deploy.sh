@@ -60,6 +60,7 @@ fi
 
 # 3. Start the new release. Keep it only if every container passes its health check.
 export APP_IMAGE="$IMAGE"
+docker network inspect edge >/dev/null 2>&1 || docker network create edge >/dev/null
 compose config --quiet
 compose pull --quiet
 if compose up -d --remove-orphans --wait --wait-timeout 180; then
