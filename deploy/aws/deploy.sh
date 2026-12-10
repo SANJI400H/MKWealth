@@ -66,6 +66,14 @@ compose pull --quiet
 if compose up -d --remove-orphans --wait --wait-timeout 180; then
   [[ -n "$previous" ]] && printf 'APP_IMAGE=%s\n' "$previous" > image.previous.env
   printf 'APP_IMAGE=%s\n' "$IMAGE" > image.env
+  # The Caddyfile is bind-mounted as a single file and replaced on every deploy, so a running
+  # Caddy keeps the old copy. Recreate Caddy when the file's content changes.
+  caddy_sum="$(sha256sum Caddyfile | cut -d' ' -f1)"
+  if [[ "$(cat .caddyfile.sha256 2>/dev/null || true)" != "$caddy_sum" ]]; then
+    compose up -d --force-recreate --no-deps caddy
+    printf '%s\n' "$caddy_sum" > .caddyfile.sha256
+    echo 'Caddy recreated with the new Caddyfile.'
+  fi
   docker image prune -f >/dev/null || true
   printf 'Healthy deployment: %s\n' "$IMAGE"
   exit 0
