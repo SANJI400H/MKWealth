@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const BLOCKED = new Set(["rejected", "lost"]);
 const CACHE_MS = 30_000;
+const CACHE_MAX_ENTRIES = 5_000;
 
 const leadCache = new Map<string, { ok: boolean; until: number }>();
 
@@ -26,6 +27,11 @@ export async function guideLeadFromCookies(): Promise<{ leadId: string } | null>
     .maybeSingle();
 
   const ok = !error && Boolean(data) && !BLOCKED.has(String(data?.status ?? ""));
+  if (leadCache.size >= CACHE_MAX_ENTRIES) {
+    // Map keeps insertion order: drop the oldest entry so the cache stays bounded.
+    const oldest = leadCache.keys().next().value;
+    if (oldest !== undefined) leadCache.delete(oldest);
+  }
   leadCache.set(access.leadId, { ok, until: now + CACHE_MS });
   return ok ? access : null;
 }

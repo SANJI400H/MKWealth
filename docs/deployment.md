@@ -42,6 +42,9 @@ as SecureString. Edit a value there, then redeploy (push to `main` or **Actions 
 - Supabase values are copied from GitHub secrets by **Actions → Sync Supabase secrets to AWS**.
 - `NEXT_PUBLIC_*` values are compiled into the browser bundle: set them as GitHub repository variables, not in Parameter Store.
 - Multi-line values (the Google private key) can be pasted as-is; they are written as one line with `\n`.
+- `TOOLS_ACCESS_SECRET`, `GUIDE_ACCESS_SECRET` and `SESSION_GRANT_SECRET` must each be at least 32 random
+  characters (`openssl rand -base64 48`). They do not fall back to one another: a missing or short one switches
+  that feature off. Strategy-session emails carry a review link signed for that one lead, never a secret.
 
 ## HTTPS and domain
 
