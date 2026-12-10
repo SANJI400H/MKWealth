@@ -1,0 +1,39 @@
+name: Sync Supabase secrets to AWS
+
+# One-off (or after rotating Supabase keys): copies the Supabase values from
+# GitHub secrets into AWS Parameter Store, where the EC2 host reads them on deploy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Sign in to AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'ap-south-1' }}
+
+      - name: Write parameters
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for key in NEXT_PUBLIC_SUPABASE_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+            value="${!key}"
+            value="${value%/}"
+            [[ -n "$value" ]] || { echo "Missing GitHub secret $key" >&2; exit 1; }
+            aws ssm put-parameter --name "/mkwealth/prod/$key" --type SecureString \
+              --overwrite --value "$value" >/dev/null
+            echo "Stored $key"
+          done

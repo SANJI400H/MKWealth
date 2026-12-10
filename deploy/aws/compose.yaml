@@ -1,0 +1,54 @@
+# AWS EC2 stack: the Next.js app behind Caddy.
+# deploy.sh copies this file to /opt/mkwealth on the server. Do not edit it there.
+name: mkwealth
+
+services:
+  web:
+    image: ${APP_IMAGE:?Set APP_IMAGE to an ECR image digest}
+    restart: unless-stopped
+    init: true
+    env_file:
+      - runtime.env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # ":80" serves plain HTTP on the server IP. Set SITE_ADDRESS in /opt/mkwealth/.env
+      # (for example "www.morgankaiser.com, morgankaiser.com") when the domain points here.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:

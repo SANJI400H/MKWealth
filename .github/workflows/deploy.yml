@@ -256,3 +256,105 @@ jobs:
         run: |
           SSH_DIR="$RUNNER_TEMP/mkwealth-ssh"
           rm -f -- "$SSH_DIR/key" "$SSH_DIR/known_hosts" "$SSH_DIR/config"
+
+  # AWS EC2 host. Copies the tested image to ECR, then tells the instance to
+  # pull it via SSM Run Command (no SSH keys). Runs only once AWS_INSTANCE_ID is set.
+  deploy-aws:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.digest != '' && vars.AWS_INSTANCE_ID != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION || 'ap-south-1' }}
+      ECR_REPOSITORY: ${{ vars.AWS_ECR_REPOSITORY || 'mkwealth-web' }}
+      INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
+      PUBLIC_URL: ${{ vars.AWS_PUBLIC_URL }}
+      SOURCE_IMAGE: ${{ needs.build.outputs.image }}@${{ needs.build.outputs.digest }}
+    steps:
+      - name: Skip deployment if main has moved on
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Newer main commit exists; skipping this deployment.'
+          fi
+
+      - name: Sign in to AWS (OIDC)
+        if: steps.current.outputs.deploy == 'true'
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Copy tested image to ECR
+        id: ecr
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.${AWS_REGION}.amazonaws.com"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin >/dev/null
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$registry" >/dev/null
+          target="$registry/$ECR_REPOSITORY:sha-$GITHUB_SHA"
+          docker pull --quiet "$SOURCE_IMAGE"
+          docker tag "$SOURCE_IMAGE" "$target"
+          docker push --quiet "$target"
+          digest=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+            --image-ids "imageTag=sha-$GITHUB_SHA" --query 'imageDetails[0].imageDigest' --output text)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo "Unexpected digest: $digest" >&2; exit 1; }
+          echo "image=$registry/$ECR_REPOSITORY@$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy on EC2 via SSM
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          IMAGE: ${{ steps.ecr.outputs.image }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          params=$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" \
+            --arg img "$IMAGE" --arg region "$AWS_REGION" '{
+              commands: [
+                "set -eu",
+                "mkdir -p /opt/mkwealth && cd /opt/mkwealth",
+                ("base=https://raw.githubusercontent.com/" + $repo + "/" + $sha + "/deploy/aws"),
+                "for f in compose.yaml Caddyfile deploy.sh; do curl -fsSL \"$base/$f\" -o \"$f.tmp\"; mv \"$f.tmp\" \"$f\"; done",
+                "chmod 700 deploy.sh",
+                ("bash deploy.sh " + $img + " " + $region)
+              ],
+              executionTimeout: ["900"]
+            }')
+          cmd_id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript --comment "mkwealth ${GITHUB_SHA::12}" \
+            --parameters "$params" --query Command.CommandId --output text)
+          echo "SSM command: $cmd_id"
+          status=Pending
+          for _ in $(seq 1 90); do
+            sleep 10
+            status=$(aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text || true
+          [[ "$status" == Success ]] || { echo "Deployment finished with status: $status" >&2; exit 1; }
+
+      - name: Smoke-test public site
+        if: steps.current.outputs.deploy == 'true' && env.PUBLIC_URL != ''
+        run: |
+          for attempt in {1..10}; do
+            curl --fail --silent --show-error --max-time 15 "$PUBLIC_URL/" -o /dev/null && exit 0
+            sleep 6
+          done
+          echo "Site did not answer at $PUBLIC_URL" >&2
+          exit 1
