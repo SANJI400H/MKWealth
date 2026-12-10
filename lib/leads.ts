@@ -9,7 +9,10 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { newEventId } from "@/lib/analytics-ids";
 
 const PHONE_PATTERN = /^\+?[1-9]\d{7,14}$/;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Letters, digits and the usual local-part symbols only: no quotes, angle brackets or spaces,
+// so an address can never carry markup into an email or an admin page.
+const EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&*+/=?^_`{}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+const EMAIL_MAX_LENGTH = 254;
 
 export const LEAD_SOURCES = [
   "guide",
@@ -167,7 +170,7 @@ export function parseLead(body: LeadInput):
       status: 400,
     };
   }
-  if (!EMAIL_PATTERN.test(email)) {
+  if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
     return { ok: false, error: "Enter a valid email address.", status: 400 };
   }
 

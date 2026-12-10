@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSessionGrantKey, sessionPublicOrigin } from "@/lib/session-access";
-import { siteConfig } from "@/lib/site-config";
+import { verifySessionActionToken, type SessionAction } from "@/lib/session-access";
+import { escapeHtml } from "@/lib/signing";
+import { absoluteUrl, siteConfig } from "@/lib/site-config";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 async function sendResend(opts: {
@@ -34,14 +35,18 @@ async function sendResend(opts: {
   }
 }
 
-function wantsHtml(request: Request, url: URL) {
-  if (url.searchParams.get("format") === "json") return false;
-  const accept = request.headers.get("accept") ?? "";
-  return accept.includes("text/html");
-}
+const PAGE_HEADERS = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "Content-Security-Policy":
+    "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+};
 
-function htmlPage(title: string, body: string) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${title}</title>
+/** Every value interpolated into `body` must already be escaped. */
+function htmlPage(title: string, body: string, status = 200) {
+  return new NextResponse(
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex"/><title>${escapeHtml(title)}</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:40rem;margin:8vh auto;padding:1.5rem;line-height:1.5;color:#111}
 a{color:#681A2B;word-break:break-all}
@@ -49,21 +54,45 @@ a{color:#681A2B;word-break:break-all}
 label{display:block;margin-top:1rem;font-size:.875rem;color:#444}
 input,textarea{width:100%;margin-top:.35rem;padding:.65rem .75rem;border:1px solid #ccc;border-radius:4px;font:inherit;box-sizing:border-box}
 button{margin-top:1rem;padding:.7rem 1.1rem;border:0;border-radius:4px;background:#681A2B;color:#fff;font:inherit;cursor:pointer}
+button.secondary{background:#555}
+form.inline{display:inline-block;margin-right:.75rem}
 .steps{margin:1.25rem 0;padding-left:1.2rem}
-</style></head><body>${body}</body></html>`;
+</style></head><body>${body}</body></html>`,
+    { status, headers: PAGE_HEADERS },
+  );
+}
+
+function wantsHtml(request: Request) {
+  const accept = request.headers.get("accept") ?? "";
+  const contentType = request.headers.get("content-type") ?? "";
+  return (
+    accept.includes("text/html") ||
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data")
+  );
+}
+
+function invalidLink(request: Request) {
+  if (wantsHtml(request)) {
+    return htmlPage(
+      "Link expired",
+      "<h1 class=\"warn\">This approval link is invalid or has expired</h1><p>Open the most recent email for this lead, or find the lead in Supabase.</p>",
+      401,
+    );
+  }
+  return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 }
 
 async function updateSessionLeadStatus(
-  email: string,
+  lead: SessionAction,
   status: "qualified" | "rejected" | "session_booked",
 ) {
   const supabase = getSupabaseAdmin();
   if (!supabase) return false;
-  const { error } = await supabase
-    .from("website_leads")
-    .update({ status })
-    .eq("email", email.toLowerCase())
-    .eq("source", "strategy-session");
+  let query = supabase.from("website_leads").update({ status }).eq("source", "strategy-session");
+  // Update exactly the lead in the link. Older links without an id fall back to the email.
+  query = lead.leadId ? query.eq("id", lead.leadId) : query.eq("email", lead.email);
+  const { error } = await query;
   if (error) {
     console.error("session-grant: status update failed", error.message);
     return false;
@@ -71,43 +100,95 @@ async function updateSessionLeadStatus(
   return true;
 }
 
-function authOrError(url: URL) {
-  const email = (url.searchParams.get("email") ?? "").trim().toLowerCase();
-  const key = url.searchParams.get("key") ?? "";
-  const expected = getSessionGrantKey();
-  if (!expected || key !== expected) {
-    return { error: NextResponse.json({ error: "Unauthorized." }, { status: 401 }) };
-  }
-  if (!email.includes("@")) {
-    return { error: NextResponse.json({ error: "Valid email required." }, { status: 400 }) };
-  }
-  return { email, key };
+function hiddenToken(token: string) {
+  return `<input type="hidden" name="t" value="${escapeHtml(token)}" />`;
 }
 
 /**
- * Morgan / ops approval for strategy sessions.
- * GET  /api/session/grant?email=&key=&action=approve|reject
- *   → Approve opens THIS site with calendar CTA + form to paste Meet link (no jump to .ae).
- * POST /api/session/grant  (email, key, meetLink, whenNote?)
- *   → Emails prospect the Meet / calendar link Morgan picked.
+ * GET /api/session/grant?t=TOKEN
+ *   Shows a confirmation page only. Nothing changes on GET, so email link
+ *   scanners and prefetchers cannot approve or reject a lead.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const auth = authOrError(url);
-  if ("error" in auth && auth.error) return auth.error;
-  const email = auth.email!;
-  const key = auth.key!;
-  const action = (url.searchParams.get("action") ?? "approve").toLowerCase();
-  const html = wantsHtml(request, url);
+  const token = url.searchParams.get("t") ?? "";
+  const lead = await verifySessionActionToken(token);
+  if (!lead) return invalidLink(request);
 
+  if (!wantsHtml(request)) {
+    return NextResponse.json({
+      ok: true,
+      email: lead.email,
+      message: "POST t and action=approve|reject|send_meet to act on this lead.",
+    });
+  }
+
+  const email = escapeHtml(lead.email);
+  return htmlPage(
+    "Strategy session request",
+    `<h1>Strategy session request</h1>
+<p>Lead: <strong>${email}</strong></p>
+<p>Choose what to do with this request.</p>
+<form class="inline" method="POST" action="/api/session/grant">
+  ${hiddenToken(token)}
+  <input type="hidden" name="action" value="approve" />
+  <button type="submit">Approve</button>
+</form>
+<form class="inline" method="POST" action="/api/session/grant">
+  ${hiddenToken(token)}
+  <input type="hidden" name="action" value="reject" />
+  <button class="secondary" type="submit">Reject</button>
+</form>`,
+  );
+}
+
+async function readBody(request: Request): Promise<Record<string, string>> {
+  const contentType = request.headers.get("content-type") ?? "";
+  const out: Record<string, string> = {};
+  if (contentType.includes("application/json")) {
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    for (const k of ["t", "action", "meetLink", "whenNote"]) {
+      if (typeof body[k] === "string") out[k] = (body[k] as string).trim();
+    }
+    return out;
+  }
+  const form = await request.formData().catch(() => null);
+  for (const k of ["t", "action", "meetLink", "whenNote"]) {
+    const v = form?.get(k);
+    if (typeof v === "string") out[k] = v.trim();
+  }
+  return out;
+}
+
+function parseMeetLink(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * POST /api/session/grant  (t, action=approve|reject|send_meet, meetLink?, whenNote?)
+ */
+export async function POST(request: Request) {
+  const body = await readBody(request);
+  const token = body.t ?? "";
+  const lead = await verifySessionActionToken(token);
+  if (!lead) return invalidLink(request);
+
+  const action = (body.action ?? "").toLowerCase();
+  const html = wantsHtml(request);
+  const email = lead.email;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
   const notify = process.env.LEAD_NOTIFY_EMAIL?.trim();
-  const origin = sessionPublicOrigin(url.origin);
-  const bookingUrl = siteConfig.bookingUrl;
+  const origin = absoluteUrl("/");
 
   if (action === "reject") {
-    await updateSessionLeadStatus(email, "rejected");
+    const updated = await updateSessionLeadStatus(lead, "rejected");
     let prospectEmailed = false;
     if (apiKey) {
       const sent = await sendResend({
@@ -135,98 +216,61 @@ export async function GET(request: Request) {
       }
     }
     if (html) {
-      return new NextResponse(
-        htmlPage(
-          "Session rejected",
-          `<h1>Rejected</h1><p>Strategy session for <strong>${email}</strong> marked rejected.</p><p class="${prospectEmailed ? "ok" : "warn"}">Prospect email: ${prospectEmailed ? "sent" : "not sent — notify manually if needed"}.</p>`,
-        ),
-        { headers: { "Content-Type": "text/html; charset=utf-8" } },
+      return htmlPage(
+        "Session rejected",
+        `<h1>Rejected</h1><p>Strategy session for <strong>${escapeHtml(email)}</strong> ${updated ? "marked rejected" : "could not be updated in the database"}.</p><p class="${prospectEmailed ? "ok" : "warn"}">Prospect email: ${prospectEmailed ? "sent" : "not sent — notify manually if needed"}.</p>`,
       );
     }
-    return NextResponse.json({ ok: true, email, status: "rejected", emailed: prospectEmailed });
+    return NextResponse.json({ ok: true, email, status: "rejected", updated, emailed: prospectEmailed });
   }
 
-  await updateSessionLeadStatus(email, "qualified");
-
-  if (html) {
-    const sendUrl = `${origin}/api/session/grant`;
-    return new NextResponse(
-      htmlPage(
+  if (action === "approve") {
+    const updated = await updateSessionLeadStatus(lead, "qualified");
+    if (html) {
+      return htmlPage(
         "Approve + send Meet link",
         `<h1 class="ok">Lead approved</h1>
-<p><strong>${email}</strong> is approved. Complete booking on this page — do not use an old .ae link.</p>
+<p><strong>${escapeHtml(email)}</strong> is approved${updated ? "" : " (the database could not be updated)"}.</p>
 <ol class="steps">
-  <li>Open your calendar and create an event with <strong>Google Meet</strong>, inviting <code>${email}</code>.</li>
+  <li>Open your calendar and create an event with <strong>Google Meet</strong>, inviting <code>${escapeHtml(email)}</code>.</li>
   <li>Copy the Meet link (or the calendar invite link).</li>
   <li>Paste it below and send — the client gets the approval email with that link.</li>
 </ol>
-<p><a href="${bookingUrl}" target="_blank" rel="noopener noreferrer">Open booking schedule →</a></p>
-<form method="POST" action="${sendUrl}">
-  <input type="hidden" name="email" value="${email}" />
-  <input type="hidden" name="key" value="${key}" />
+<p><a href="${escapeHtml(siteConfig.bookingUrl)}" target="_blank" rel="noopener noreferrer">Open booking schedule →</a></p>
+<form method="POST" action="/api/session/grant">
+  ${hiddenToken(token)}
   <input type="hidden" name="action" value="send_meet" />
   <label>Meeting / Google Meet link
     <input name="meetLink" type="url" required placeholder="https://meet.google.com/…" />
   </label>
   <label>When (optional note for the client)
-    <input name="whenNote" type="text" placeholder="e.g. Tue 23 Sep, 4:00 PM GST" />
+    <input name="whenNote" type="text" maxlength="200" placeholder="e.g. Tue 23 Sep, 4:00 PM GST" />
   </label>
   <button type="submit">Email client approval + Meet link</button>
 </form>`,
-      ),
-      { headers: { "Content-Type": "text/html; charset=utf-8" } },
-    );
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      email,
+      updated,
+      status: "approved_pending_meet_link",
+      bookingUrl: siteConfig.bookingUrl,
+      message: "POST action=send_meet with meetLink to email the client.",
+    });
   }
 
-  return NextResponse.json({
-    ok: true,
-    email,
-    status: "approved_pending_meet_link",
-    bookingUrl,
-    message: "POST meetLink to email the client.",
-  });
-}
-
-export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type") ?? "";
-  let email = "";
-  let key = "";
-  let meetLink = "";
-  let whenNote = "";
-
-  if (contentType.includes("application/json")) {
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    key = typeof body.key === "string" ? body.key : "";
-    meetLink = typeof body.meetLink === "string" ? body.meetLink.trim() : "";
-    whenNote = typeof body.whenNote === "string" ? body.whenNote.trim() : "";
-  } else {
-    const form = await request.formData();
-    email = String(form.get("email") ?? "")
-      .trim()
-      .toLowerCase();
-    key = String(form.get("key") ?? "");
-    meetLink = String(form.get("meetLink") ?? "").trim();
-    whenNote = String(form.get("whenNote") ?? "").trim();
+  if (action !== "send_meet") {
+    return NextResponse.json({ error: "action must be approve, reject or send_meet." }, { status: 400 });
   }
 
-  const expected = getSessionGrantKey();
-  if (!expected || key !== expected) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  }
-  if (!email.includes("@")) {
-    return NextResponse.json({ error: "Valid email required." }, { status: 400 });
-  }
-  if (!/^https?:\/\//i.test(meetLink)) {
+  const meetLink = parseMeetLink(body.meetLink ?? "");
+  if (!meetLink) {
     return NextResponse.json({ error: "A valid http(s) Meet / calendar link is required." }, { status: 400 });
   }
+  const whenNote = (body.whenNote ?? "").slice(0, 200);
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
-  const notify = process.env.LEAD_NOTIFY_EMAIL?.trim();
-  const origin = sessionPublicOrigin(new URL(request.url).origin);
-
-  await updateSessionLeadStatus(email, "session_booked");
+  await updateSessionLeadStatus(lead, "session_booked");
 
   let emailed = false;
   let notifyOk = false;
@@ -280,19 +324,15 @@ export async function POST(request: Request) {
     }
   }
 
-  const accept = request.headers.get("accept") ?? "";
-  if (accept.includes("text/html") || contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
-    return new NextResponse(
-      htmlPage(
-        "Meet link sent",
-        `<h1 class="${emailed ? "ok" : "warn"}">${emailed ? "Client emailed" : "Email failed"}</h1>
-<p>Lead: <strong>${email}</strong></p>
-<p>Meet link: <a href="${meetLink}">${meetLink}</a></p>
-${whenNote ? `<p>When: ${whenNote}</p>` : ""}
+  if (html) {
+    return htmlPage(
+      "Meet link sent",
+      `<h1 class="${emailed ? "ok" : "warn"}">${emailed ? "Client emailed" : "Email failed"}</h1>
+<p>Lead: <strong>${escapeHtml(email)}</strong></p>
+<p>Meet link: <a href="${escapeHtml(meetLink)}" rel="noopener noreferrer">${escapeHtml(meetLink)}</a></p>
+${whenNote ? `<p>When: ${escapeHtml(whenNote)}</p>` : ""}
 <p>Prospect email: <strong>${emailed ? "sent" : "not sent — forward the link manually"}</strong></p>
 <p>Ops notify: ${notifyOk ? "sent" : notify ? "failed" : "not configured"}</p>`,
-      ),
-      { headers: { "Content-Type": "text/html; charset=utf-8" } },
     );
   }
 

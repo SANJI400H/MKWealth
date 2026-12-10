@@ -37,7 +37,7 @@ type Props = {
   className?: string;
 };
 
-/** Qualification → pending (Morgan approve) or immediate unlock when GUIDE_AUTO_APPROVE. */
+/** Qualification → saved lead → immediate unlock (Morgan is notified by email). */
 export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(empty);

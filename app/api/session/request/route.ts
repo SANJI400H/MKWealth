@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { submitLead } from "@/lib/leads";
 import { LEAD_NOT_DELIVERED_ERROR, leadWasDelivered } from "@/lib/leads-delivery";
-import { getSessionGrantKey, sessionPublicOrigin } from "@/lib/session-access";
-import { siteConfig } from "@/lib/site-config";
+import { createSessionActionToken } from "@/lib/session-access";
+import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 /**
  * Strategy session intake.
@@ -38,19 +38,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  const grantKey = getSessionGrantKey();
-  const origin = sessionPublicOrigin(new URL(request.url).origin);
-  let approveUrl = "";
-  if (email && grantKey) {
-    approveUrl = `${origin}/api/session/grant?email=${encodeURIComponent(email)}&key=${encodeURIComponent(grantKey)}&action=approve`;
-  }
+  // Link to the canonical site (never the request Host) with a token for this one lead.
+  const token = email ? await createSessionActionToken({ leadId: result.leadId, email }) : null;
+  const reviewUrl = token ? absoluteUrl(`/api/session/grant?t=${encodeURIComponent(token)}`) : "";
 
   const apiKey = process.env.RESEND_API_KEY;
   const notify = process.env.LEAD_NOTIFY_EMAIL;
   const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
   let approveEmailed = false;
 
-  if (apiKey && notify && approveUrl) {
+  if (apiKey && notify && reviewUrl) {
     try {
       const sent = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -72,11 +69,10 @@ export async function POST(request: Request) {
             `Capital: ${result.payload.budgetRange || "—"}`,
             `Notes: ${result.payload.notes}`,
             "",
-            "Approve (opens this site — pick Meet time, paste link, email client):",
-            approveUrl,
+            "Review (opens the site, where you approve or reject; on approve, paste the Meet link to email the client):",
+            reviewUrl,
             "",
-            "Reject:",
-            approveUrl.replace("action=approve", "action=reject"),
+            "The link works for this lead only and expires in 14 days.",
             "",
             "After Approve: create a Google Calendar event with Meet for their email,",
             "paste the Meet link on the approval page, and the client is emailed that link.",
