@@ -72,6 +72,12 @@ export function serializeConsentCookie(state: ConsentState): string {
   return encodeURIComponent(JSON.stringify(state));
 }
 
+/** Server side: has this request's browser opted in to marketing (Meta) tracking? */
+export function marketingConsentFromCookieHeader(cookieHeader: string | null | undefined): boolean {
+  const raw = cookieHeader?.match(/(?:^|;\s*)mk_consent=([^;]*)/)?.[1];
+  return consentAllows(parseConsentCookie(raw), "marketing");
+}
+
 export function consentAllows(state: ConsentState | null, category: "analytics" | "marketing"): boolean {
   if (!state || state.method === "unset") return false;
   return Boolean(state[category]);

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { guideLeadFromCookies } from "@/lib/guide-session";
+import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +20,10 @@ type GuideLeadRow = {
  * Records newsletter consent for the person who already unlocked the guide.
  * Uses the saved guide lead, so they are not asked for their details again.
  */
-export async function POST() {
+export async function POST(request: Request) {
+  const limited = rateLimited(request, RATE_LIMITS.lead);
+  if (limited) return limited;
+
   const access = await guideLeadFromCookies();
   if (!access) {
     return NextResponse.json(
@@ -61,7 +66,7 @@ export async function POST() {
       source: "newsletter",
       intent: "Investor notes after the private guide",
       notes: `newsletter_consent=yes | ${marker}`,
-    });
+    }, { marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")) });
 
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });
