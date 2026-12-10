@@ -15,6 +15,11 @@ services:
       PORT: "3000"
     expose:
       - "3000"
+    networks:
+      default:
+        # Unique name for Caddy; "web" alone is ambiguous once other apps share the "edge" network.
+        aliases:
+          - mkwealth-web
     security_opt:
       - no-new-privileges:true
     cap_drop:
