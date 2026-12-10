@@ -6,7 +6,7 @@
 
 # MK Investor Centre (SANJI400H/mk-investor-centre). Its container joins the shared
 # "edge" Docker network as "mk-investor-centre" and serves the SPA on :8080.
+# The container sends its own security headers (CSP, HSTS with preload, X-Frame-Options).
 {$CLIENT_SITE_ADDRESS:client.morgankaiser.com} {
-	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 	reverse_proxy mk-investor-centre:8080
 }
