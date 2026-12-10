@@ -1,7 +1,7 @@
 # Marketing site. SITE_ADDRESS comes from /opt/mkwealth/.env on the server.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
-	reverse_proxy web:3000
+	reverse_proxy mkwealth-web:3000
 }
 
 # MK Investor Centre (SANJI400H/mk-investor-centre). Its container joins the shared
