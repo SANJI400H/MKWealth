@@ -39,6 +39,9 @@ services:
       # ":80" serves plain HTTP on the server IP. Set SITE_ADDRESS in /opt/mkwealth/.env
       # (for example "www.morgankaiser.com, morgankaiser.com") when the domain points here.
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    networks:
+      - default
+      - edge
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -52,3 +55,9 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+
+networks:
+  # Shared with other apps on this host (e.g. mk-investor-centre) so Caddy can reach them.
+  edge:
+    name: edge
+    external: true
