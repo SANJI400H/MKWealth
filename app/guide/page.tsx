@@ -10,9 +10,10 @@ export const metadata: Metadata = pageMetadata({
   noIndex: true,
 });
 
-type Props = { searchParams: { error?: string; unlocked?: string } };
+type Props = { searchParams: Promise<{ error?: string; unlocked?: string }> };
 
-export default async function GuidePage({ searchParams }: Props) {
+export default async function GuidePage(props: Props) {
+  const searchParams = await props.searchParams;
   const unlocked = (await guideLeadFromCookies()) !== null;
 
   return (

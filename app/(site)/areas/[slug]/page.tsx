@@ -5,14 +5,15 @@ import AreaDetailTabs from "@/components/invest/AreaDetailTabs";
 import { getAreaBySlug, getPublishedAreas } from "@/content/areas";
 import { pageMetadata } from "@/lib/metadata";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return getPublishedAreas().map((a) => ({ slug: a.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const area = getAreaBySlug(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const area = getAreaBySlug(slug);
   if (!area) return {};
   return pageMetadata({
     title: `${area.name} Property Investment | Morgan Kaiser`,
@@ -21,8 +22,9 @@ export function generateMetadata({ params }: Props): Metadata {
   });
 }
 
-export default function AreaPage({ params }: Props) {
-  const area = getAreaBySlug(params.slug);
+export default async function AreaPage({ params }: Props) {
+  const { slug } = await params;
+  const area = getAreaBySlug(slug);
   if (!area) notFound();
 
   return (

@@ -6,14 +6,15 @@ import { getPublishedReports, getReportBySlug } from "@/content/reports";
 import { pageMetadata } from "@/lib/metadata";
 import { regulatory } from "@/content/regulatory";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
  return getPublishedReports().map((r) => ({ slug: r.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
- const r = getReportBySlug(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+ const { slug } = await params;
+ const r = getReportBySlug(slug);
  if (!r) return {};
  return pageMetadata({
  title: `${r.title} | Morgan Kaiser`,
@@ -22,8 +23,9 @@ export function generateMetadata({ params }: Props): Metadata {
  });
 }
 
-export default function ReportPage({ params }: Props) {
- const r = getReportBySlug(params.slug);
+export default async function ReportPage({ params }: Props) {
+ const { slug } = await params;
+ const r = getReportBySlug(slug);
  if (!r) notFound();
 
  return (
