@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { LEAD_NOT_DELIVERED_ERROR, leadWasDelivered } from "@/lib/leads-delivery";
 import {
   cookieShouldBeSecure,
@@ -10,6 +12,9 @@ import {
 } from "@/lib/tools-access";
 
 export async function POST(request: Request) {
+  const limited = rateLimited(request, RATE_LIMITS.lead);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -17,7 +22,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  const result = await submitLead((body ?? {}) as Record<string, unknown>);
+  const result = await submitLead((body ?? {}) as Record<string, unknown>, {
+    marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")),
+  });
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
