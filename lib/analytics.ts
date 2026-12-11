@@ -5,6 +5,7 @@
 
 import { applyGtagConsent, consentAllows, CONSENT_COOKIE, parseConsentCookie } from "@/lib/consent";
 import { newEventId } from "@/lib/analytics-ids";
+import { siteConfig } from "@/lib/site-config";
 import {
   captureTouchFromLocation,
   getJourney,
@@ -193,7 +194,12 @@ export function trackEvent(event: AnalyticsEvent, props: AnalyticsProps = {}) {
   });
 
   if (analyticsOk) {
-    window.gtag?.("event", event, payload);
+    // GA4 inside the GTM container records page views itself (enhanced measurement,
+    // including in-app navigation). Send our own page_view only when GA4 is loaded
+    // directly with send_page_view: false, or every view is counted twice.
+    if (event !== "page_view" || siteConfig.gaMeasurementId) {
+      window.gtag?.("event", event, payload);
+    }
     window.dataLayer?.push({ event, ...payload });
   }
 
