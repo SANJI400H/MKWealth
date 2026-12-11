@@ -13,8 +13,22 @@ export type RateLimitRule = { name: string; limit: number; windowMs: number };
 export const RATE_LIMITS = {
   /** Lead forms: each submission saves a row and sends email. */
   lead: { name: "lead", limit: 5, windowMs: 10 * 60_000 },
+  /** Newsletter signups send a confirmation email to the address given. */
+  subscribe: { name: "subscribe", limit: 5, windowMs: 10 * 60_000 },
+  /** Confirm button clicks (cheap token lookups). */
+  confirm: { name: "confirm", limit: 20, windowMs: 10 * 60_000 },
+  /** One-click unsubscribes arrive from a few mail-provider IPs: keep this generous. */
+  unsubscribe: { name: "unsubscribe", limit: 300, windowMs: 60_000 },
   /** First-party analytics beacons. */
   events: { name: "events", limit: 120, windowMs: 60_000 },
+  /** Guide video playlists and segments (a 7-film series is a few hundred segments). */
+  media: { name: "media", limit: 600, windowMs: 60_000 },
+  /** Guide watch-progress pings. */
+  watch: { name: "watch", limit: 40, windowMs: 60_000 },
+  /** Morgan's approve / reject / send-Meet links. */
+  sessionAction: { name: "session-action", limit: 20, windowMs: 10 * 60_000 },
+  /** Small read-only JSON endpoints (geo, guide catalogue). */
+  read: { name: "read", limit: 120, windowMs: 60_000 },
 } satisfies Record<string, RateLimitRule>;
 
 const MAX_KEYS = 20_000;
@@ -23,8 +37,23 @@ const buckets = new Map<string, Bucket>();
 export function clientIp(headers: Headers): string {
   const cf = headers.get("cf-connecting-ip")?.trim();
   if (cf) return cf;
+  // Production only ever sees Cloudflare traffic, so X-Forwarded-For (which a client can set)
+  // is trusted for local development only.
+  if (process.env.NODE_ENV === "production") return "no-cf";
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return forwarded || "unknown";
+}
+
+/**
+ * Rate-limit key for an address. One IPv6 customer usually holds a whole /64, so
+ * limiting single IPv6 addresses would let them rotate through billions of keys.
+ */
+export function limitKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const head = ip.split("::")[0] ?? "";
+  const groups = head.split(":").filter(Boolean);
+  const full = ip.includes("::") ? [...groups, "0", "0", "0", "0"] : ip.split(":");
+  return `${full.slice(0, 4).join(":").toLowerCase()}::/64`;
 }
 
 function prune(now: number) {
@@ -55,7 +84,7 @@ export function hit(rule: RateLimitRule, key: string, now: number = Date.now()):
 
 /** For route handlers: a 429 Response when the caller is over the limit, else null. */
 export function rateLimited(request: Request, rule: RateLimitRule): Response | null {
-  const retryAfter = hit(rule, clientIp(request.headers));
+  const retryAfter = hit(rule, limitKey(clientIp(request.headers)));
   if (retryAfter === null) return null;
   return new Response(JSON.stringify({ error: "Too many requests. Please try again later." }), {
     status: 429,

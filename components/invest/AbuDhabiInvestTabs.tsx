@@ -36,8 +36,9 @@ export default function AbuDhabiInvestTabs() {
       <section id="costs-yield" className="page-block">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Costs and yield</h2>
         <p className="body-copy mt-4">
-          Fee stacks and lender rules differ from Dubai. Confirm the transfer costs and any mortgage against the
-          emirate of the unit, not against a Dubai headline.
+          Fee stacks and lender rules differ from Dubai. Abu Dhabi&apos;s transfer fee is{" "}
+          {regulatory.abuDhabiAcquisition.transferFee.value}, often split between buyer and seller, against Dubai&apos;s 4%.
+          Confirm the costs and any mortgage against the emirate of the unit, not against a Dubai headline.
         </p>
         <p className="body-copy-sm mt-2">{regulatory.disclaimerShort}</p>
       </section>
@@ -52,7 +53,7 @@ export default function AbuDhabiInvestTabs() {
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Link href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto">
-          Book a strategy session
+          Book Your Free Session
         </Link>
         <Link href="/tools" className="btn-ghost-dark w-full justify-center sm:w-auto">
           Tools

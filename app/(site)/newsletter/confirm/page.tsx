@@ -27,12 +27,19 @@ export default async function NewsletterConfirmPage(props: Props) {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link href="/strategy-session" className="btn-primary justify-center">
-                Book a free strategy session
+                Book Your Free Session
               </Link>
               <Link href="/" className="btn-ghost-dark justify-center">
                 Back to the website
               </Link>
             </div>
+          </>
+        ) : status === "error" ? (
+          <>
+            <h1 className="mt-4 font-display text-4xl font-bold text-ink">Something went wrong.</h1>
+            <p className="mt-4 text-lg text-ink-muted">
+              We couldn&apos;t confirm your subscription just now. Open the link in your email again in a few minutes.
+            </p>
           </>
         ) : status === "invalid" || !token ? (
           <>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody, readFormBody } from "@/lib/http";
 import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { confirmSubscription } from "@/lib/newsletter";
 import { absoluteUrl } from "@/lib/site-config";
@@ -11,11 +12,11 @@ export const runtime = "nodejs";
  * scanners that open links in advance cannot subscribe anyone.
  */
 export async function POST(request: Request) {
-  const limited = rateLimited(request, RATE_LIMITS.lead);
+  const limited = rateLimited(request, RATE_LIMITS.confirm);
   if (limited) return limited;
 
-  const form = await request.formData().catch(() => null);
+  const form = await readFormBody(request);
   const result = await confirmSubscription(form?.get("token"));
-  const status = result === "invalid" ? "invalid" : "confirmed";
+  const status = result === "invalid" ? "invalid" : result === "error" ? "error" : "confirmed";
   return NextResponse.redirect(absoluteUrl(`/newsletter/confirm?status=${status}`), 303);
 }

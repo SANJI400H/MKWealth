@@ -44,7 +44,7 @@ export default function AreasIndexPage() {
  <li key={a.slug} className="border border-silver bg-paper">
  <Link href={`/areas/${a.slug}`} className="group block">
  {photo ? (
- <img src={photo} alt="" className="aspect-[16/9] w-full object-cover" />
+ <img src={photo} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
  ) : (
                   <div className="flex aspect-[16/9] items-end bg-ink px-4 py-4">
                     <p className="font-display text-lg font-bold text-white">{a.name}</p>

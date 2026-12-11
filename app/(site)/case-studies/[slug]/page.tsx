@@ -18,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${study.title} | Case Study`,
     description: study.objective ?? study.title,
     path: `/case-studies/${study.slug}`,
+    noIndex: true,
   });
 }
 

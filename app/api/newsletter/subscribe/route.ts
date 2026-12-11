@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody, readFormBody } from "@/lib/http";
 import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { startSubscription } from "@/lib/newsletter";
 
@@ -9,15 +10,12 @@ const SOURCES = new Set(["footer", "market-report", "insight", "guide-complete",
 
 /** Public subscribe form: starts the double opt-in for the monthly market report. */
 export async function POST(request: Request) {
-  const limited = rateLimited(request, RATE_LIMITS.lead);
+  const limited = rateLimited(request, RATE_LIMITS.subscribe);
   if (limited) return limited;
 
-  let body: Record<string, unknown>;
-  try {
-    body = ((await request.json()) ?? {}) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
+  const read = await readJsonBody(request, 8 * 1024);
+  if (!read.ok) return read.response;
+  const body = read.body;
 
   // Honeypot: real people never fill the hidden "company" field. Pretend it worked.
   if (typeof body.company === "string" && body.company.trim()) {

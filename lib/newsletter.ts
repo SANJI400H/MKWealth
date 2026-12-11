@@ -99,7 +99,10 @@ function button(href: string, label: string): string {
 
 async function sendConfirmEmail(email: string, name: string | null, token: string): Promise<boolean> {
   const link = absoluteUrl(`/newsletter/confirm?token=${encodeURIComponent(token)}`);
-  const greeting = name ? `Hi ${name.split(/\s+/)[0]},` : "Hi,";
+  // No visitor-typed name here: this email goes to whatever address was entered,
+  // so anything in it must be text we wrote.
+  void name;
+  const greeting = "Hi,";
   return sendEmail({
     to: email,
     subject: "Confirm your subscription to Morgan's market report",
@@ -205,9 +208,29 @@ export async function startSubscription(input: SubscribeInput): Promise<Subscrib
     updated_at: new Date(now).toISOString(),
   };
 
-  const { error: writeError } = existing
-    ? await supabase.from("newsletter_subscribers").update(record).eq("id", existing.id)
-    : await supabase.from("newsletter_subscribers").insert(record);
+  if (!takeGlobalConfirmSlot(now)) {
+    console.error("[newsletter] daily confirmation-email cap reached; not sending");
+    return { ok: true, status: "pending", emailed: false };
+  }
+
+  // Compare-and-set on the previous send, so parallel requests can't each send an email.
+  let writeError: { message: string; code?: string } | null = null;
+  if (existing) {
+    let update = supabase
+      .from("newsletter_subscribers")
+      .update(record)
+      .eq("id", existing.id)
+      .eq("confirm_send_count", existing.confirm_send_count ?? 0);
+    update = existing.confirm_sent_at ? update.eq("confirm_sent_at", existing.confirm_sent_at) : update.is("confirm_sent_at", null);
+    const { data: won, error } = await update.select("id");
+    writeError = error;
+    if (!error && (!won || won.length === 0)) return { ok: true, status: "pending", emailed: false };
+  } else {
+    const { error } = await supabase.from("newsletter_subscribers").insert(record);
+    // Unique email: a parallel request already created (and emailed) this address.
+    if (error?.code === "23505") return { ok: true, status: "pending", emailed: false };
+    writeError = error;
+  }
   if (writeError) {
     console.error("[newsletter] write failed", writeError.message);
     return { ok: false, error: "Your signup could not be saved. Try again.", status: 503 };
@@ -217,12 +240,23 @@ export async function startSubscription(input: SubscribeInput): Promise<Subscrib
   return { ok: true, status: "pending", emailed };
 }
 
-export type ConfirmResult = "confirmed" | "already" | "invalid";
+/** Site-wide ceiling on confirmation emails per day (per app process), whatever the IP spread. */
+const MAX_CONFIRM_EMAILS_PER_DAY = 300;
+let confirmWindow = { start: 0, count: 0 };
+
+function takeGlobalConfirmSlot(now: number): boolean {
+  if (now - confirmWindow.start > 24 * 60 * 60 * 1000) confirmWindow = { start: now, count: 0 };
+  if (confirmWindow.count >= MAX_CONFIRM_EMAILS_PER_DAY) return false;
+  confirmWindow.count += 1;
+  return true;
+}
+
+export type ConfirmResult = "confirmed" | "already" | "invalid" | "error";
 
 export async function confirmSubscription(token: unknown): Promise<ConfirmResult> {
   if (typeof token !== "string" || token.length < 20 || token.length > 200) return "invalid";
   const supabase = getSupabaseAdmin();
-  if (!supabase) return "invalid";
+  if (!supabase) return "error";
 
   const { data: row } = await supabase
     .from("newsletter_subscribers")
@@ -246,7 +280,7 @@ export async function confirmSubscription(token: unknown): Promise<ConfirmResult
     .eq("id", row.id);
   if (error) {
     console.error("[newsletter] confirm failed", error.message);
-    return "invalid";
+    return "error";
   }
 
   const firstName = row.full_name?.split(/\s+/)[0] ?? null;

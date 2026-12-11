@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readJsonBody, readFormBody } from "@/lib/http";
 import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
 import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
@@ -16,12 +17,9 @@ export async function POST(request: Request) {
   const limited = rateLimited(request, RATE_LIMITS.lead);
   if (limited) return limited;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
+  const read = await readJsonBody(request);
+  if (!read.ok) return read.response;
+  const body: unknown = read.body;
 
   const input = (body ?? {}) as Record<string, unknown>;
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
@@ -35,8 +33,8 @@ export async function POST(request: Request) {
         : "30-minute-strategy-session",
     leadScoreHint: "tier_1",
     notes:
-      typeof input.notes === "string" && input.notes.trim()
-        ? `${input.notes} | session_status=pending_manual`
+      typeof input.notes === "string" && input.notes.replace(/\b\w+_status=\S+/gi, "").trim()
+        ? `${input.notes.replace(/\b\w+_status=\S+/gi, "").trim()} | session_status=pending_manual`
         : "session_status=pending_manual",
   }, { marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")) });
 

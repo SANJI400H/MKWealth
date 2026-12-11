@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, ChevronLeft, Lock } from "lucide-react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { guideQualifySteps } from "@/content/guide-qualify";
@@ -37,13 +37,20 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const step = guideQualifySteps[stepIndex]!;
   const isContact = step.field === "contact";
 
+  // A double-tap must not skip the next question.
+  const advancing = useRef(false);
   const selectOption = (optionId: string) => {
-    if (isContact) return;
+    if (isContact || advancing.current) return;
+    advancing.current = true;
     const key = step.field as "budgetRange" | "timeline";
+    const from = stepIndex;
     setAnswers((prev) => ({ ...prev, [key]: optionId }));
     trackEvent("guide_qualify_step", { step: step.id, value: optionId });
     // One tap per question: move on as soon as an answer is picked.
-    window.setTimeout(() => setStepIndex((i) => Math.min(i + 1, total - 1)), 160);
+    window.setTimeout(() => {
+      setStepIndex(Math.min(from + 1, total - 1));
+      advancing.current = false;
+    }, 160);
   };
 
   const goBack = () => {
@@ -54,6 +61,13 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    const unanswered = guideQualifySteps.findIndex(
+      (s) => s.field !== "contact" && !answers[s.field as "budgetRange" | "timeline"],
+    );
+    if (unanswered >= 0) {
+      setStepIndex(unanswered);
+      return;
+    }
     if (!/^\+[1-9]\d{7,14}$/.test(answers.phone)) {
       setError("Check your phone number: pick your country, then type the rest of the number.");
       return;

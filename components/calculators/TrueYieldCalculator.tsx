@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
@@ -24,7 +24,7 @@ function money(n: number) {
 }
 
 function ratio(n: number) {
- if (!Number.isFinite(n)) return ", ";
+ if (!Number.isFinite(n)) return "—";
  return `${(n * 100).toFixed(2)}%`;
 }
 
@@ -136,8 +136,11 @@ export default function TrueYieldCalculator() {
  otherAnnual,
  ]);
 
+ // Count one completion per visit, not one per keystroke.
+ const completedRef = useRef(false);
  useEffect(() => {
- if (!result) return;
+ if (!result || completedRef.current) return;
+ completedRef.current = true;
  trackEvent("calculator_complete", {
  calculator: "true-yield",
  gross_yield: Number(result.grossYield.toFixed(4)),

@@ -1,6 +1,22 @@
+# Slow-client and oversized-request protection for every site on this host.
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 15s
+			write 60s
+			idle 2m
+		}
+		max_header_size 32KB
+	}
+}
+
 # Marketing site. SITE_ADDRESS comes from /opt/mkwealth/.env on the server.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
 	reverse_proxy mkwealth-web:3000
 }
 

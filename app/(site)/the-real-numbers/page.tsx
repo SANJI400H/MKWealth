@@ -10,6 +10,7 @@ export const metadata: Metadata = pageMetadata({
  description:
  "Sourced and illustrative UAE property figures used across Morgan Kaiser’s site, with caveats and review dates.",
  path: "/the-real-numbers",
+ noIndex: true,
 });
 
 export default function TheRealNumbersPage() {

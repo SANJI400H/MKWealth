@@ -18,8 +18,8 @@ export default function RakInvestTabs() {
       <section id="overview" className="scroll-mt-[calc(3.5rem+env(safe-area-inset-top,0px)+3.75rem)] sm:scroll-mt-[calc(4rem+env(safe-area-inset-top,0px)+4rem)] mt-10">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Investment thesis</h2>
         <p className="body-copy mt-4">
-          Ras Al Khaimah is the lower-entry emirate in this set, and it is among the highest yielding markets in the
-          UAE. The resale market is thinner than Dubai. That is the trade.
+          Ras Al Khaimah is the lower-entry emirate in this set, and investors buy it mainly for yield. The resale
+          market is thinner than Dubai. That is the trade.
         </p>
       </section>
 
@@ -34,8 +34,9 @@ export default function RakInvestTabs() {
       <section id="costs-yield" className="page-block">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Costs and yield</h2>
         <p className="body-copy mt-4">
-          Among the highest rental yields in the UAE, with a smaller tenant pool and a thinner exit than Dubai. Model the
-          void and the fees before treating a headline yield as income.
+          Headline yields can look strong, but the tenant pool is smaller and the exit thinner than Dubai. The buyer pays a
+          2% transfer fee to RAK Municipality (the seller pays another 2%). Model the void and the fees before treating a
+          headline yield as income.
         </p>
       </section>
 
@@ -45,7 +46,7 @@ export default function RakInvestTabs() {
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <Link href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto">
-          Book a strategy session
+          Book Your Free Session
         </Link>
         <Link href="/tools" className="btn-ghost-dark w-full justify-center sm:w-auto">
           Tools

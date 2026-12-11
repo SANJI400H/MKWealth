@@ -26,7 +26,9 @@ function money(n: number) {
   return n.toLocaleString("en-AE", { maximumFractionDigits: 0 });
 }
 
-type Stage = { label: string; pct: string };
+type Stage = { id: number; label: string; pct: string };
+
+let nextStageId = 100;
 
 /** Stress-test construction-linked payment schedules against available cash. */
 export default function PaymentPlanCalculator() {
@@ -35,9 +37,9 @@ export default function PaymentPlanCalculator() {
   const [includeDld, setIncludeDld] = useState(true);
   const [adminFee, setAdminFee] = useState("580");
   const [stages, setStages] = useState<Stage[]>([
-    { label: "Booking / SPA", pct: "10" },
-    { label: "During construction", pct: "50" },
-    { label: "On handover", pct: "40" },
+    { id: 1, label: "Booking / SPA", pct: "10" },
+    { id: 2, label: "During construction", pct: "50" },
+    { id: 3, label: "On handover", pct: "40" },
   ]);
   const [started, setStarted] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -74,11 +76,11 @@ export default function PaymentPlanCalculator() {
     const totalAmount = stageAmount + dld + admin;
     const shortfall = Math.max(0, totalAmount - cash);
     const headroom = cash - totalAmount;
-    const timeline = [
-      ...rows.map((row) => ({ label: row.label, amount: row.amount })),
-      ...(dld > 0 ? [{ label: "DLD 4% at booking", amount: dld }] : []),
-      ...(admin > 0 ? [{ label: "Admin / registration", amount: admin }] : []),
-    ];
+    // DLD and registration are paid at booking, so they sit with the first instalment.
+    const timeline = rows.map((row, index) => ({
+      label: index === 0 && dld + admin > 0 ? `${row.label} + DLD & fees` : row.label,
+      amount: index === 0 ? row.amount + dld + admin : row.amount,
+    }));
     return { price, cash, rows, dld, admin, dueAtBooking, totalAmount, shortfall, headroom, timeline };
   }, [adminFee, availableCash, includeDld, inputsReady, purchasePrice, scheduleReady, stages]);
 
@@ -123,7 +125,7 @@ export default function PaymentPlanCalculator() {
           </p>
           <ul className="mt-4 space-y-3">
             {stages.map((s, i) => (
-              <li key={i} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_auto]">
+              <li key={s.id} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_5rem_auto]">
                 <label className="block text-sm">
                   <span className="sr-only">{`Stage ${i + 1} name`}</span>
                   <input
@@ -143,7 +145,7 @@ export default function PaymentPlanCalculator() {
                 </label>
                 <button
                   type="button"
-                  className="px-2 text-lg text-ink-muted hover:text-ink disabled:opacity-30"
+                  className="min-h-11 min-w-11 text-lg text-ink-muted hover:text-ink disabled:opacity-30"
                   aria-label={`Remove stage ${i + 1}`}
                   disabled={stages.length === 1}
                   onClick={() => setStages((prev) => prev.filter((_, index) => index !== i))}
@@ -166,7 +168,7 @@ export default function PaymentPlanCalculator() {
             type="button"
             className="mt-3 text-sm font-semibold text-maroon hover:underline"
             onClick={() =>
-              setStages((prev) => [...prev, { label: `Stage ${prev.length + 1}`, pct: "0" }])
+              setStages((prev) => [...prev, { id: nextStageId++, label: `Stage ${prev.length + 1}`, pct: "0" }])
             }
           >
             Add stage
@@ -176,7 +178,7 @@ export default function PaymentPlanCalculator() {
             <span>Include DLD 4% at booking</span>
           </label>
           <label className="block text-sm">
-            <span className="text-ink-muted">Admin / registration fees (AED)</span>
+            <span className="text-ink-muted">Oqood registration / admin fees (AED, confirm with the developer)</span>
             <input
               className={`${fieldClass} mt-1`}
               inputMode="decimal"

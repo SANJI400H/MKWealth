@@ -18,7 +18,7 @@ type GuideLeadRow = {
  * so the visitor is not asked for their details again; they still confirm by email.
  */
 export async function POST(request: Request) {
-  const limited = rateLimited(request, RATE_LIMITS.lead);
+  const limited = rateLimited(request, RATE_LIMITS.subscribe);
   if (limited) return limited;
 
   const access = await guideLeadFromCookies();

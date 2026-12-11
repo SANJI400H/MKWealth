@@ -89,7 +89,7 @@ export default function DubaiInvestTabs({ latest }: { latest: InsightTeaser[] })
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto">
-            Book a strategy session
+            Book Your Free Session
           </Link>
           <Link href="/tools" className="btn-ghost-dark w-full justify-center sm:w-auto">
             Tools

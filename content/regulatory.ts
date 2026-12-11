@@ -19,22 +19,44 @@ export const regulatory = {
  goldenVisa: {
  headlineThresholdAed: {
  value: "AED 2,000,000",
- note: "Federal property investment threshold commonly cited for 10-year Golden Visa eligibility. Exact rules (including mortgage treatment and off-plan paid percentage) are set by authorities and change, confirm before relying on this for planning.",
- source: "UAE Federal Authority for Identity, Citizenship, Customs & Port Security / Land Department practice, verify current rules",
- referencePeriod: "As commonly applied; confirm at time of application",
- lastReviewed: "2026-08-20",
- verified: false,
+ note: "Property value threshold for the 10-year Golden Visa. Mortgaged and off-plan property can qualify; the earlier rule requiring 50% of the price to be paid was dropped in January 2024. Confirm current rules at the time of application.",
+ source: "Khaleej Times, reporting Dubai Land Department and ICP rules",
+ sourceUrl: "https://www.khaleejtimes.com/business/property/uae-golden-visa-dubai-drops-minimum-down-payment-required-for-property-owners",
+ referencePeriod: "Rules as applied from January 2024",
+ lastReviewed: "2026-12-12",
+ verified: true,
  } satisfies SourcedClaim,
  offPlanNote:
- "Off-plan eligibility often depends on a minimum percentage of the purchase price paid. Confirm current Land Department requirements before treating visa planning as settled.",
+ "Off-plan property can count towards the AED 2M threshold. Confirm the current Land Department and ICP requirements for your unit before treating visa planning as settled.",
  },
  dubaiAcquisition: {
  dldTransferFeeTypical: {
- value: "Typically ~4% of purchase price",
- note: "Dubai Land Department transfer fee for many freehold purchases. Exact rate and who pays (buyer/seller split) can vary by transaction, verify at the time of purchase.",
- source: "Dubai Land Department publicly referenced practice",
- lastReviewed: "2026-08-20",
- verified: false,
+ value: "4% of the purchase price (or the property's value, if higher)",
+ note: "Dubai Land Department transfer fee. Legally it can be split between buyer and seller, but in practice the buyer usually pays all 4%. Title deed and trustee fees are extra.",
+ source: "Dubai Land Department fees, as summarised by Property Finder",
+ sourceUrl: "https://www.propertyfinder.ae/blog/dld-fees-dubai/",
+ lastReviewed: "2026-12-12",
+ verified: true,
+ } satisfies SourcedClaim,
+ },
+ abuDhabiAcquisition: {
+ transferFee: {
+ value: "2% of the purchase price",
+ note: "Abu Dhabi registration (transfer) fee, often split between buyer and seller by agreement. Confirm with the Department of Municipalities and Transport (ADREC) at the time of purchase.",
+ source: "Bayut summary of Abu Dhabi property fees",
+ sourceUrl: "https://www.bayut.com/mybayut/fees-buying-property-abu-dhabi",
+ lastReviewed: "2026-12-12",
+ verified: true,
+ } satisfies SourcedClaim,
+ },
+ rakAcquisition: {
+ transferFee: {
+ value: "2% paid by the buyer, plus 2% by the seller",
+ note: "Ras Al Khaimah Municipality property registration fee.",
+ source: "RAK Municipality service card",
+ sourceUrl: "https://sanad.mun.rak.ae/docs/en/services-card-arabic-temp-28",
+ lastReviewed: "2026-12-12",
+ verified: true,
  } satisfies SourcedClaim,
  },
  yields: {

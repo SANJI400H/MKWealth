@@ -9,6 +9,7 @@ export const metadata: Metadata = pageMetadata({
  description:
  "Public primers and gated worksheets for UAE property underwriting, yield, payment plans, and due diligence.",
  path: "/resources",
+ noIndex: true,
 });
 
 export default function ResourcesHubPage() {

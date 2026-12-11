@@ -72,7 +72,8 @@ export function cookieShouldBeSecure(requestUrl: string) {
   try {
     const url = new URL(requestUrl);
     if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return false;
-    return url.protocol === "https:";
+    // Behind Cloudflare + Caddy the app itself may see http://, but visitors are always on https.
+    return url.protocol === "https:" || process.env.NODE_ENV === "production";
   } catch {
     return process.env.NODE_ENV === "production";
   }
