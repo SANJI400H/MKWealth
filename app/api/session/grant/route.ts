@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+import { readBodyText } from "@/lib/http";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { verifySessionActionToken, type SessionAction } from "@/lib/session-access";
 import { escapeHtml } from "@/lib/signing";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { marketingFromAddress } from "@/lib/email";
 
 async function sendResend(opts: {
   apiKey: string;
@@ -118,7 +121,6 @@ export async function GET(request: Request) {
   if (!wantsHtml(request)) {
     return NextResponse.json({
       ok: true,
-      email: lead.email,
       message: "POST t and action=approve|reject|send_meet to act on this lead.",
     });
   }
@@ -145,25 +147,38 @@ export async function GET(request: Request) {
 async function readBody(request: Request): Promise<Record<string, string>> {
   const contentType = request.headers.get("content-type") ?? "";
   const out: Record<string, string> = {};
-  if (contentType.includes("application/json")) {
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    for (const k of ["t", "action", "meetLink", "whenNote"]) {
-      if (typeof body[k] === "string") out[k] = (body[k] as string).trim();
-    }
+  let text = "";
+  try {
+    text = await readBodyText(request, 8 * 1024);
+  } catch {
     return out;
   }
-  const form = await request.formData().catch(() => null);
+  let source: Record<string, unknown> = {};
+  if (contentType.includes("application/json")) {
+    try {
+      const parsed: unknown = JSON.parse(text || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) source = parsed as Record<string, unknown>;
+    } catch {
+      /* invalid JSON: empty body */
+    }
+  } else {
+    source = Object.fromEntries(new URLSearchParams(text));
+  }
   for (const k of ["t", "action", "meetLink", "whenNote"]) {
-    const v = form?.get(k);
-    if (typeof v === "string") out[k] = v.trim();
+    if (typeof source[k] === "string") out[k] = (source[k] as string).trim().slice(0, k === "t" ? 2048 : 500);
   }
   return out;
 }
 
+/** Only real meeting links: the prospect gets this URL in an email from Morgan's domain. */
+const MEET_HOSTS = ["meet.google.com", "calendar.google.com", "zoom.us", "teams.microsoft.com", "teams.live.com", "calendly.com"];
+
 function parseMeetLink(value: string): string | null {
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.toLowerCase();
+    if (!MEET_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) return null;
     return url.toString();
   } catch {
     return null;
@@ -174,6 +189,8 @@ function parseMeetLink(value: string): string | null {
  * POST /api/session/grant  (t, action=approve|reject|send_meet, meetLink?, whenNote?)
  */
 export async function POST(request: Request) {
+  const limited = rateLimited(request, RATE_LIMITS.sessionAction);
+  if (limited) return limited;
   const body = await readBody(request);
   const token = body.t ?? "";
   const lead = await verifySessionActionToken(token);
@@ -183,7 +200,7 @@ export async function POST(request: Request) {
   const html = wantsHtml(request);
   const email = lead.email;
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
+  const from = marketingFromAddress() ?? process.env.LEAD_FROM_EMAIL ?? "";
   const notify = process.env.LEAD_NOTIFY_EMAIL?.trim();
   const origin = absoluteUrl("/");
 
@@ -266,7 +283,7 @@ export async function POST(request: Request) {
 
   const meetLink = parseMeetLink(body.meetLink ?? "");
   if (!meetLink) {
-    return NextResponse.json({ error: "A valid http(s) Meet / calendar link is required." }, { status: 400 });
+    return NextResponse.json({ error: "Paste a Google Meet, Zoom or Teams link (https)." }, { status: 400 });
   }
   const whenNote = (body.whenNote ?? "").slice(0, 200);
 

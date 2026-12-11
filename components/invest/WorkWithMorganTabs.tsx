@@ -95,7 +95,7 @@ export default function WorkWithMorganTabs() {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
           <Link href="/areas" className="btn-ghost-dark w-full justify-center sm:w-auto">
-            Certified Options
+            Explore areas
           </Link>
         </div>
       </section>

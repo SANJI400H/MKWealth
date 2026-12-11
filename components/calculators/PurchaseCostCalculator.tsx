@@ -40,6 +40,12 @@ export default function PurchaseCostCalculator() {
  const [other, setOther] = useState("0");
  const [includeVat, setIncludeVat] = useState(true);
  const [dldAdminFee, setDldAdminFee] = useState("580");
+ const [financed, setFinanced] = useState(false);
+ const [loanAmount, setLoanAmount] = useState("1200000");
+ const [mortgageRegPct, setMortgageRegPct] = useState("0.25");
+ const [mortgageRegFee, setMortgageRegFee] = useState("290");
+ const [bankFeePct, setBankFeePct] = useState("1");
+ const [valuationFee, setValuationFee] = useState("3000");
  const [started, setStarted] = useState(false);
  const [completed, setCompleted] = useState(false);
 
@@ -58,12 +64,19 @@ export default function PurchaseCostCalculator() {
  admin: requireNonNegativeAmount(adminFees),
  furniture: requireNonNegativeAmount(furniture),
  other: requireNonNegativeAmount(other),
+ loan: financed ? requireNonNegativeAmount(loanAmount) : null,
+ mortgageReg: financed ? requirePercent(mortgageRegPct, 5) : null,
+ mortgageRegFee: financed ? requireNonNegativeAmount(mortgageRegFee) : null,
+ bankFee: financed ? requirePercent(bankFeePct, 5) : null,
+ valuation: financed ? requireNonNegativeAmount(valuationFee) : null,
  };
+ const loanTooBig =
+ financed && !errors.loan && !errors.price && (parseDecimal(loanAmount) ?? 0) > (parseDecimal(purchasePrice) ?? 0);
  const warnings = {
  dld: percentAboveWarning(dldPct, 10),
  agency: percentAboveWarning(agencyPct, 10),
  };
- const invalid = Object.values(errors).some(Boolean);
+ const invalid = Object.values(errors).some(Boolean) || loanTooBig;
 
  const result = useMemo(() => {
  if (invalid) return null;
@@ -76,11 +89,21 @@ export default function PurchaseCostCalculator() {
  const admin = num(adminFees);
  const furn = num(furniture);
  const oth = num(other);
- const acquisition = dld + agency + trustee + vat + dldAdmin + admin + furn + oth;
+ const loan = financed ? parseDecimal(loanAmount) ?? 0 : 0;
+ // DLD mortgage registration: 0.25% of the loan plus a fixed fee. Bank fees are typical, not fixed.
+ const mortgageReg = financed && loan > 0 ? loan * pct(mortgageRegPct) + num(mortgageRegFee) : 0;
+ const bankFees = financed && loan > 0 ? loan * pct(bankFeePct) + num(valuationFee) : 0;
+ const bankVat = includeVat ? 0.05 * bankFees : 0;
+ const acquisition = dld + agency + trustee + vat + dldAdmin + admin + furn + oth + mortgageReg + bankFees + bankVat;
  const total = price + acquisition;
+ const cashNeeded = total - loan;
  const acquisitionPct = price > 0 ? acquisition / price : 0;
- return { price, dld, agency, trustee, vat, dldAdmin, admin, furn, oth, acquisition, total, acquisitionPct };
- }, [invalid, purchasePrice, dldPct, agencyPct, trusteeFee, dldAdminFee, includeVat, adminFees, furniture, other]);
+ return {
+ price, dld, agency, trustee, vat, dldAdmin, admin, furn, oth,
+ loan, mortgageReg, bankFees: bankFees + bankVat, acquisition, total, cashNeeded, acquisitionPct,
+ };
+ }, [invalid, purchasePrice, dldPct, agencyPct, trusteeFee, dldAdminFee, includeVat, adminFees, furniture, other,
+ financed, loanAmount, mortgageRegPct, mortgageRegFee, bankFeePct, valuationFee]);
 
  useEffect(() => {
  if (completed || !result || result.price <= 0) return;
@@ -177,6 +200,27 @@ export default function PurchaseCostCalculator() {
  />
  {errors.other ? <span className="mt-1 block text-xs text-maroon">{errors.other}</span> : null}
  </label>
+ <label className="flex items-start gap-2 pt-2 text-sm text-ink">
+ <input type="checkbox" className="mt-1" checked={financed} onChange={(e) => setFinanced(e.target.checked)} />
+ <span>Buying with a mortgage</span>
+ </label>
+ {financed ? (
+ <div className="space-y-4 border-l-2 border-maroon/30 pl-4">
+ {([
+ ["Loan amount (AED)", loanAmount, setLoanAmount, errors.loan ?? (loanTooBig ? "The loan can't be more than the price." : null)],
+ ["DLD mortgage registration (% of loan)", mortgageRegPct, setMortgageRegPct, errors.mortgageReg],
+ ["Mortgage registration fixed fee (AED)", mortgageRegFee, setMortgageRegFee, errors.mortgageRegFee],
+ ["Bank arrangement fee (% of loan, typical up to 1%)", bankFeePct, setBankFeePct, errors.bankFee],
+ ["Bank valuation fee (AED)", valuationFee, setValuationFee, errors.valuation],
+ ] as const).map(([label, value, set, error]) => (
+ <label key={label} className="block text-sm">
+ <span className="text-ink-muted">{label}</span>
+ <input className={`${fieldClass} mt-1`} inputMode="decimal" value={value} onChange={(e) => set(e.target.value)} />
+ {error ? <span className="mt-1 block text-xs text-maroon">{error}</span> : null}
+ </label>
+ ))}
+ </div>
+ ) : null}
  <p className="text-xs text-ink-muted">
  Defaults are illustrative (e.g. ~4% DLD framing). Confirm actual fees for your transaction, buyer/seller
  splits can vary.
@@ -200,6 +244,12 @@ export default function PurchaseCostCalculator() {
  ["Admin / misc", result.admin],
  ["Furniture", result.furn],
  ["Other", result.oth],
+ ...(financed
+ ? ([
+ ["Mortgage registration (DLD)", result.mortgageReg],
+ ["Bank arrangement + valuation", result.bankFees],
+ ] as const)
+ : []),
  ].map(([label, value]) => (
  <div key={String(label)} className="flex justify-between gap-3 sm:gap-4 border-b border-line/60 py-2">
  <dt className="text-ink-muted">{label}</dt>
@@ -210,6 +260,12 @@ export default function PurchaseCostCalculator() {
  <dt className="font-semibold text-ink">Total capital deployed</dt>
  <dd className="font-semibold text-ink">AED {money(result.total)}</dd>
  </div>
+ {financed ? (
+ <div className="flex justify-between gap-3 sm:gap-4">
+ <dt className="font-semibold text-ink">Cash needed (after the loan)</dt>
+ <dd className="font-semibold text-ink">AED {money(result.cashNeeded)}</dd>
+ </div>
+ ) : null}
  <div className="flex justify-between gap-3 sm:gap-4">
  <dt className="text-ink-muted">Acquisition costs / price</dt>
  <dd className="text-ink">{(result.acquisitionPct * 100).toFixed(2)}%</dd>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
+import { parseDecimal } from "@/lib/calculators/validate";
 import { siteConfig } from "@/lib/site-config";
 import type { AmortizationYear } from "@/components/charts/AmortizationChart";
 
@@ -16,9 +17,10 @@ const AmortizationChart = dynamic(() => import("@/components/charts/Amortization
 const fieldClass =
   "w-full rounded-md border border-ink/10 bg-paper px-3 py-2.5 text-base text-ink focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/30";
 
+/** Strict parse: "4.5%" is fine, anything non-numeric is NaN (and shown as an error), never 0. */
 function num(value: string) {
-  const cleaned = Number(String(value).replace(/,/g, ""));
-  return Number.isFinite(cleaned) ? cleaned : 0;
+  const parsed = parseDecimal(String(value).replace(/%\s*$/, ""));
+  return parsed ?? Number.NaN;
 }
 
 function money(n: number) {
@@ -28,8 +30,10 @@ function money(n: number) {
 type Residency = "resident" | "non-resident";
 type PropertyStatus = "ready" | "off-plan";
 
-function typicalLtv(residency: Residency) {
-  return residency === "resident" ? 80 : 60;
+/** UAE Central Bank caps for a first home: residents 80% up to AED 5M, 70% above. Non-residents: banks commonly offer ~60%. */
+function typicalLtv(residency: Residency, price = 0) {
+  if (residency === "resident") return price > 5_000_000 ? 70 : 80;
+  return 60;
 }
 
 type MonthRow = {
@@ -88,6 +92,9 @@ function buildSchedule(principal: number, annualRate: number, years: number) {
 export default function MortgageEstimateCalculator() {
   const [price, setPrice] = useState("2000000");
   const [depositPct, setDepositPct] = useState("40");
+  // Whichever down-payment box was typed in last is the source of truth.
+  const [downMode, setDownMode] = useState<"pct" | "aed">("pct");
+  const [downAed, setDownAed] = useState("");
   const [rate, setRate] = useState("4.5");
   const [termYears, setTermYears] = useState("25");
   const [residency, setResidency] = useState<Residency>("non-resident");
@@ -105,20 +112,28 @@ export default function MortgageEstimateCalculator() {
   }, [started]);
 
   const priceN = num(price);
-  const pctN = num(depositPct);
-  const downAmount = priceN > 0 ? (priceN * pctN) / 100 : 0;
-  const ltv = typicalLtv(residency);
+  const aedN = num(downAed);
+  const pctN = downMode === "aed" ? (priceN > 0 ? (aedN / priceN) * 100 : Number.NaN) : num(depositPct);
+  const downAmount = downMode === "aed" ? aedN : priceN > 0 ? (priceN * pctN) / 100 : 0;
+  const ltv = typicalLtv(residency, priceN);
+  const rateN = num(rate);
+  const termN = num(termYears);
+  const handoverN = num(handoverMonths);
   const errors: string[] = [];
   if (!(priceN > 0)) errors.push("Enter a property price above zero.");
-  if (pctN < 0 || pctN > 100) errors.push("Down payment must be between 0 and 100 percent.");
-  if (num(rate) < 0 || num(rate) > 20) errors.push("Interest rate should sit between 0 and 20 percent.");
-  if (num(termYears) < 1 || num(termYears) > 25) errors.push("Loan term should be between 1 and 25 years.");
+  if (!(pctN >= 0 && pctN <= 100)) errors.push("Down payment must be between 0% and 100% of the price.");
+  if (!(rateN >= 0 && rateN <= 20)) errors.push("Interest rate should sit between 0 and 20 percent.");
+  if (!(termN >= 1 && termN <= 25)) errors.push("Loan term should be between 1 and 25 years.");
+  if (propertyStatus === "off-plan" && !(handoverN >= 0 && handoverN <= 120 && Number.isInteger(handoverN))) {
+    errors.push("Months until handover should be a whole number from 0 to 120.");
+  }
+  const noLoan = !errors.length && priceN - downAmount <= 0;
 
   const schedule = useMemo(() => {
     if (errors.length) return null;
     const principal = priceN - downAmount;
-    return buildSchedule(principal, num(rate), num(termYears));
-  }, [errors.length, priceN, downAmount, rate, termYears]);
+    return buildSchedule(principal, rateN, termN);
+  }, [errors.length, priceN, downAmount, rateN, termN]);
 
   const yearOne = schedule?.yearsOut[0];
   const yearOneInterestShare =
@@ -134,7 +149,8 @@ export default function MortgageEstimateCalculator() {
 
   const applyTypicalDown = (nextResidency: Residency) => {
     setResidency(nextResidency);
-    setDepositPct(String(100 - typicalLtv(nextResidency)));
+    setDownMode("pct");
+    setDepositPct(String(100 - typicalLtv(nextResidency, priceN)));
   };
 
   const exportCsv = () => {
@@ -150,7 +166,8 @@ export default function MortgageEstimateCalculator() {
     link.href = url;
     link.download = "mortgage-schedule.csv";
     link.click();
-    URL.revokeObjectURL(url);
+    // Revoking straight away can cancel the download in Safari and Firefox.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const startLabel = propertyStatus === "off-plan" ? "from handover" : "from drawdown";
@@ -188,7 +205,9 @@ export default function MortgageEstimateCalculator() {
           <p className="mt-2">
             {residency === "non-resident"
               ? "International investors are often offered about 60% LTV. With fees, cash in before you begin is commonly 40 to 50 percent, and sometimes closer to 60 percent."
-              : "UAE residents are often discussed around an 80% LTV ceiling on a first home. Banks still price the actual offer to the profile and the property."}
+              : priceN > 5_000_000
+                ? "For UAE residents, the Central Bank cap on a first home above AED 5M is 70% LTV. Banks still price the actual offer to the profile and the property."
+                : "For UAE residents, the Central Bank cap on a first home up to AED 5M is 80% LTV. Banks still price the actual offer to the profile and the property."}
           </p>
           <p className="mt-2">Suggested down payment for this selection: {100 - ltv}%.</p>
           {propertyStatus === "off-plan" ? (
@@ -208,8 +227,11 @@ export default function MortgageEstimateCalculator() {
             <span className="text-ink-muted">Down payment (%)</span>
             <input
               className={`${fieldClass} mt-1`}
-              value={depositPct}
-              onChange={(e) => setDepositPct(e.target.value)}
+              value={downMode === "pct" ? depositPct : Number.isFinite(pctN) ? String(Math.round(pctN * 10) / 10) : ""}
+              onChange={(e) => {
+                setDownMode("pct");
+                setDepositPct(e.target.value);
+              }}
               inputMode="decimal"
             />
           </label>
@@ -217,10 +239,10 @@ export default function MortgageEstimateCalculator() {
             <span className="text-ink-muted">Down payment (AED)</span>
             <input
               className={`${fieldClass} mt-1`}
-              value={priceN > 0 ? String(Math.round(downAmount)) : ""}
+              value={downMode === "aed" ? downAed : priceN > 0 && Number.isFinite(downAmount) ? String(Math.round(downAmount)) : ""}
               onChange={(e) => {
-                const amount = num(e.target.value);
-                if (priceN > 0) setDepositPct(((amount / priceN) * 100).toFixed(1));
+                setDownMode("aed");
+                setDownAed(e.target.value);
               }}
               inputMode="decimal"
             />
@@ -290,20 +312,20 @@ export default function MortgageEstimateCalculator() {
             <p className="text-sm leading-relaxed text-ink-muted">
               In year 1, about {yearOneInterestShare.toFixed(0)}% of each payment is interest. The rest reduces the balance.
               {propertyStatus === "off-plan"
-                ? ` These mortgage payments are modelled to start after handover (${handoverMonths || "0"} months), not during construction.`
+                ? ` These mortgage payments are modelled to start after handover (${handoverN} months), not during construction.`
                 : " These payments are modelled from the day the loan is drawn."}
             </p>
 
             <AmortizationChart years={schedule.yearsOut} startLabel={startLabel} />
 
             <div className="flex flex-wrap gap-3">
-              <button type="button" className="text-sm font-semibold text-maroon hover:underline" onClick={() => setScheduleOpen((open) => !open)}>
+              <button type="button" className="min-h-11 px-1 text-sm font-semibold text-maroon hover:underline" onClick={() => setScheduleOpen((open) => !open)}>
                 {scheduleOpen ? "Hide schedule" : "Show amortization schedule"}
               </button>
-              <button type="button" className="text-sm font-semibold text-ink hover:text-maroon" onClick={exportCsv}>
+              <button type="button" className="min-h-11 px-1 text-sm font-semibold text-ink hover:text-maroon" onClick={exportCsv}>
                 Export CSV
               </button>
-              <button type="button" className="text-sm font-semibold text-ink hover:text-maroon" onClick={() => window.print()}>
+              <button type="button" className="min-h-11 px-1 text-sm font-semibold text-ink hover:text-maroon" onClick={() => window.print()}>
                 Print
               </button>
             </div>
@@ -374,7 +396,7 @@ export default function MortgageEstimateCalculator() {
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <Link href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto">
-                Discuss financing
+                {siteConfig.cta.strategySession}
               </Link>
               <Link href="/calculators/payment-plan" className="btn-ghost-dark w-full justify-center sm:w-auto">
                 Off-plan payment plan
@@ -382,7 +404,11 @@ export default function MortgageEstimateCalculator() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-ink-muted">Enter valid inputs to see an estimate.</p>
+          <p className="text-sm text-ink-muted">
+            {noLoan
+              ? "Your down payment covers the full price, so there is no loan to model."
+              : "Fix the highlighted inputs to see an estimate."}
+          </p>
         )}
       </GatedResults>
     </div>

@@ -9,6 +9,7 @@ export const metadata: Metadata = pageMetadata({
  title: "Videos | Morgan Kaiser",
  description: "Watch Morgan Kaiser orientation clips, positioning, process, and investor education.",
  path: "/videos",
+ noIndex: true,
 });
 
 export default function VideosHubPage() {

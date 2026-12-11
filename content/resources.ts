@@ -40,8 +40,8 @@ export const resources: Resource[] = [
  status: "published",
  excerpt: "A structured checklist for stress-testing yield claims on a live opportunity.",
  relatedInsightSlug: "gross-vs-net-yield-dubai-property",
- ctaHref: "/guide",
- ctaLabel: "Unlock via investor guide",
+ ctaHref: "/calculators/true-yield",
+ ctaLabel: "Use the true-yield calculator",
  },
  {
  slug: "off-plan-payment-plan-primer",
@@ -67,8 +67,8 @@ export const resources: Resource[] = [
  status: "published",
  excerpt: "Side-by-side worksheet for comparing staged schedules against your cash-flow.",
  relatedInsightSlug: "how-dubai-off-plan-payment-plans-work",
- ctaHref: "/guide",
- ctaLabel: "Unlock via investor guide",
+ ctaHref: "/calculators/payment-plan",
+ ctaLabel: "Use the payment-plan calculator",
  },
 ];
 

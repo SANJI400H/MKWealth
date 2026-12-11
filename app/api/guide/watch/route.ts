@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
+import { readJsonBody, readFormBody } from "@/lib/http";
 import { guideLeadFromCookies } from "@/lib/guide-session";
 import { parseWatchBody, recordGuideWatch } from "@/lib/guide-watch";
 
@@ -6,15 +8,14 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const limited = rateLimited(request, RATE_LIMITS.watch);
+  if (limited) return limited;
   const lead = await guideLeadFromCookies();
   if (!lead) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
+  const read = await readJsonBody(request);
+  if (!read.ok) return read.response;
+  const body: unknown = read.body;
 
   const parsed = parseWatchBody(body);
   if (!parsed) return NextResponse.json({ error: "Invalid watch event." }, { status: 400 });

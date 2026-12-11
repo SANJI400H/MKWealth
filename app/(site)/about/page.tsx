@@ -123,7 +123,7 @@ export default function AboutPage() {
         <section id="credentials" className="page-block space-y-4">
           <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Credentials & recognition</h2>
           <p className="body-copy">
-            Only verified proof is listed. Brokerage unit-volume is intentionally not used as a public proof device.
+            Registration and recognition, as held with each issuing body.
           </p>
           <dl className="mt-2 space-y-0 text-sm">
             <div className="flex justify-between gap-4 border-b border-line py-3.5">

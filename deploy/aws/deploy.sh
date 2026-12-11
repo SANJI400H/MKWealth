@@ -70,6 +70,12 @@ if compose up -d --remove-orphans --wait --wait-timeout 180; then
   # Caddy keeps the old copy. Recreate Caddy when the file's content changes.
   caddy_sum="$(sha256sum Caddyfile | cut -d' ' -f1)"
   if [[ "$(cat .caddyfile.sha256 2>/dev/null || true)" != "$caddy_sum" ]]; then
+    # Never swap in a Caddyfile that Caddy can't parse: that would take every site on this host down.
+    if ! docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
+        caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+      echo 'New Caddyfile failed validation; keeping the running Caddy config.' >&2
+      exit 1
+    fi
     compose up -d --force-recreate --no-deps caddy
     printf '%s\n' "$caddy_sum" > .caddyfile.sha256
     echo 'Caddy recreated with the new Caddyfile.'

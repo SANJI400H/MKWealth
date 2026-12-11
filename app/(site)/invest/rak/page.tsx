@@ -53,7 +53,7 @@ export default function RakInvestPage() {
 
  <PageIntro
  title="Ras Al Khaimah Real Estate Investment"
- lead="Lower entry, and among the highest yields in the UAE. The resale market is thinner than Dubai."
+ lead="Lower entry prices, with yield as the main case. The resale market is thinner than Dubai."
  />
 
  <RakInvestTabs />

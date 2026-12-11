@@ -273,18 +273,44 @@ export default function SiteNav() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(pathname === "/");
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const toggle = toggleRef.current;
+    const focusables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [],
+      );
+    // Move focus into the menu, keep Tab inside it, and hand focus back to the toggle on close.
+    const focusTimer = window.setTimeout(() => focusables()[0]?.focus(), 50);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = [toggle, ...focusables()].filter(Boolean) as HTMLElement[];
+      if (!items.length) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      toggle?.focus();
     };
   }, [open]);
 
@@ -332,11 +358,12 @@ export default function SiteNav() {
             Client login
           </a>
           <BookMeetingLink href="/strategy-session" className="btn-primary btn-sm">
-            Book Strategy Session
+            Book Your Free Session
           </BookMeetingLink>
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
@@ -351,6 +378,7 @@ export default function SiteNav() {
       <AnimatePresence>
         {open ? (
           <motion.div
+            ref={panelRef}
             id="mobile-nav-panel"
             key="mobile-nav"
             role="dialog"
@@ -387,7 +415,7 @@ export default function SiteNav() {
                 Client login
               </a>
               <BookMeetingLink href="/strategy-session" className="btn-primary mt-4 mb-6 w-full">
-                Book Strategy Session
+                Book Your Free Session
               </BookMeetingLink>
             </nav>
           </motion.div>

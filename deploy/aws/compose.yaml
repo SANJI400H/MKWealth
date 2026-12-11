@@ -24,6 +24,9 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    # A flood can't take the whole t3.small (2 GB) down with it.
+    mem_limit: 1g
+    pids_limit: 512
     logging:
       driver: json-file
       options:

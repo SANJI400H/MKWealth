@@ -97,19 +97,36 @@ export type LeadPayload = {
   submittedAt: string;
 };
 
-function asTrimmedString(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
+/** One-line text, capped: lead fields end up in email subjects, the sheet and the database. */
+function asTrimmedString(value: unknown, max = 200) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
 }
+
+/** Multi-line free text (notes): keeps line breaks, drops other control characters. */
+function asNotes(value: unknown, max = 2000) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, max);
+}
+
+const MAX_JSON_FIELD_CHARS = 6000;
 
 function asJsonString(value: unknown) {
   if (value == null || value === "") return "";
-  if (typeof value === "string") return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return "";
+  let text = "";
+  if (typeof value === "string") text = value;
+  else {
+    try {
+      text = JSON.stringify(value);
+    } catch {
+      return "";
+    }
   }
+  // Oversized snapshots/attribution blobs are dropped rather than stored.
+  return text.length <= MAX_JSON_FIELD_CHARS ? text : "";
 }
+
+const KNOWN_SOURCES = new Set<string>(LEAD_SOURCES);
 
 function parseJsonField(value: string): Record<string, unknown> | unknown[] | null {
   if (!value) return null;
@@ -159,12 +176,13 @@ function phoneOptionalForLead(source: string, leadScoreHint: string) {
 export function parseLead(body: LeadInput):
   | { ok: true; payload: LeadPayload }
   | { ok: false; error: string; status: number } {
-  const name = asTrimmedString(body.name);
-  const phone = normalizePhone(body.phone);
-  const email = asTrimmedString(body.email);
-  const source = asTrimmedString(body.source) || "guide";
-  const intent = asTrimmedString(body.intent);
-  const leadScoreHint = asTrimmedString(body.leadScoreHint);
+  const name = asTrimmedString(body.name, 120);
+  const phone = normalizePhone(typeof body.phone === "string" ? body.phone.slice(0, 40) : "");
+  const email = asTrimmedString(body.email, EMAIL_MAX_LENGTH + 1);
+  const rawSource = asTrimmedString(body.source, 40);
+  const source = KNOWN_SOURCES.has(rawSource) ? rawSource : rawSource ? "contact" : "guide";
+  const intent = asTrimmedString(body.intent, 120);
+  const leadScoreHint = asTrimmedString(body.leadScoreHint, 20);
   const allowEmptyPhone = phoneOptionalForLead(source, leadScoreHint);
 
   if (!name || name.length < 2) {
@@ -192,7 +210,7 @@ export function parseLead(body: LeadInput):
       marketType: asTrimmedString(body.marketType),
       objective: asTrimmedString(body.objective),
       timeline: asTrimmedString(body.timeline),
-      notes: asTrimmedString(body.notes),
+      notes: asNotes(body.notes),
       budgetRange: asTrimmedString(body.budgetRange),
       propertyType: asTrimmedString(body.propertyType),
       market: asTrimmedString(body.market),
@@ -263,7 +281,9 @@ async function notifyByEmail(payload: LeadPayload) {
   }
   const tier = deriveLeadTier(payload);
   const test = looksLikeTestEmail(payload.email, payload.name) ? "[TEST] " : "";
-  const subject = `${test}New lead · Tier ${tier} (${payload.source}${payload.intent ? ` · ${payload.intent}` : ""})`;
+  // Visitor-typed text in a subject: no links, kept short.
+  const intent = payload.intent.replace(/https?:\/\/\S+|www\.\S+/gi, "").slice(0, 60).trim();
+  const subject = `${test}New lead · Tier ${tier} (${payload.source}${intent ? ` · ${intent}` : ""})`;
   const lines = [
     `Lead tier: ${tier}`,
     ...Object.entries(payload)
@@ -299,10 +319,9 @@ export async function submitLead(body: LeadInput, options: SubmitLeadOptions = {
   }
 
   // Meta CAPI Lead (non-blocking). Client should send the same event_id when available (Phase 2 forms).
+  const clientEventId = (body as { event_id?: unknown }).event_id;
   const eventId =
-    typeof (body as { event_id?: unknown }).event_id === "string"
-      ? ((body as { event_id: string }).event_id)
-      : newEventId();
+    typeof clientEventId === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(clientEventId) ? clientEventId : newEventId();
   if (options.marketingConsent) {
     void sendMetaCapiEvent({
       eventName: "Lead",

@@ -99,7 +99,7 @@ export async function appendLeadToSheet(payload: LeadPayload, leadId: string): P
   try {
     const token = await accessToken(config.clientEmail, config.privateKey);
     const response = await fetch(
-      `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheetId}/values/A1:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+      `https://sheets.googleapis.com/v4/spreadsheets/${config.spreadsheetId}/values/A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       {
         method: "POST",
         headers: {

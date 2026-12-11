@@ -41,7 +41,7 @@ export const primaryNav: NavGroup[] = [
  { label: "Story", href: "/about#story", description: "Background and path" },
  { label: "Investment Philosophy", href: "/about#philosophy", description: "Vision · Strategy · Property" },
  { label: "Investment Methodology", href: "/about#methodology", description: "How deals are evaluated" },
- { label: "Credentials & Recognition", href: "/about#credentials", description: "Verified proof only" },
+ { label: "Credentials & Recognition", href: "/about#credentials", description: "Registration and awards" },
  ],
  },
  ],
@@ -94,7 +94,7 @@ export const primaryNav: NavGroup[] = [
  description: "How engagement works",
  },
  {
- label: "Book Strategy Session",
+ label: "Book Your Free Session",
  href: "/strategy-session",
  description: "30-minute property strategy conversation",
  },

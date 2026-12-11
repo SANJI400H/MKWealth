@@ -24,6 +24,10 @@ const faqItems = [
  "Foreign nationals can buy freehold property in Dubai's designated areas. Off-plan purchases typically follow reservation → SPA → construction-linked payments → handover registration. Secondary purchases follow a different transfer process with clearer price discovery and, often, immediate rental potential. Exact steps depend on the asset and whether financing is used.",
  },
  {
+ question: "What fees do I pay when buying in Dubai?",
+ answer: `The Dubai Land Department transfer fee is ${regulatory.dubaiAcquisition.dldTransferFeeTypical.value}. ${regulatory.dubaiAcquisition.dldTransferFeeTypical.note} With a mortgage, DLD also charges 0.25% of the loan to register it, plus a fixed fee. The purchase-cost calculator adds these up for a specific price.`,
+ },
+ {
  question: "What yield should I expect in Dubai?",
  answer: `${regulatory.yields.dubaiGrossIllustrative.value} ${regulatory.yields.dubaiGrossIllustrative.note}`,
  },

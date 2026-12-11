@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { getPrivateGuide, GUIDE_VIDEO_BUCKET } from "@/content/private-guides";
 import { guideLeadFromCookies } from "@/lib/guide-session";
 import { getSupabaseServerConfig } from "@/lib/supabase/admin";
@@ -11,7 +12,9 @@ function storageConfig(): { url: string; key: string } | null {
 }
 
 /** Playlist only. Segment URLs point back at this site so the cookie is checked again. */
-export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, ctx: { params: Promise<{ id: string }> }) {
+  const limited = rateLimited(request, RATE_LIMITS.media);
+  if (limited) return limited;
   const params = await ctx.params;
   const lead = await guideLeadFromCookies();
   if (!lead) return new NextResponse("Unauthorized", { status: 401 });

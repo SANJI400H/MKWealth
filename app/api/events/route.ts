@@ -1,8 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { readJsonBody, readFormBody } from "@/lib/http";
 import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
-const MAX_PROPS_CHARS = 4_000;
+const MAX_PROPS_CHARS = 2_000;
+const EVENT_NAME = /^[a-z][a-z0-9_.:-]{0,59}$/i;
+const ID = /^[A-Za-z0-9_-]{8,80}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type EventBody = {
   name?: unknown;
@@ -21,20 +25,18 @@ export async function POST(request: NextRequest) {
   const limited = rateLimited(request, RATE_LIMITS.events);
   if (limited) return limited;
 
-  let body: EventBody;
-  try {
-    body = ((await request.json()) ?? {}) as EventBody;
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
+  const read = await readJsonBody(request, 8 * 1024);
+  if (!read.ok) return read.response;
+  const body = read.body as EventBody;
 
-  const name = typeof body.name === "string" ? body.name.slice(0, 80) : "";
-  if (!name) return NextResponse.json({ error: "name_required" }, { status: 400 });
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!EVENT_NAME.test(name)) return NextResponse.json({ error: "name_required" }, { status: 400 });
 
-  const visitor_id = typeof body.visitor_id === "string" ? body.visitor_id.slice(0, 80) : null;
-  const lead_id = typeof body.lead_id === "string" ? body.lead_id.slice(0, 80) : null;
-  const event_id = typeof body.event_id === "string" ? body.event_id.slice(0, 80) : null;
-  const page_path = typeof body.page_path === "string" ? body.page_path.slice(0, 500) : null;
+  const visitor_id = typeof body.visitor_id === "string" && ID.test(body.visitor_id) ? body.visitor_id : null;
+  const lead_id = typeof body.lead_id === "string" && UUID.test(body.lead_id) ? body.lead_id : null;
+  const event_id = typeof body.event_id === "string" && ID.test(body.event_id) ? body.event_id : null;
+  const page_path =
+    typeof body.page_path === "string" && body.page_path.startsWith("/") ? body.page_path.slice(0, 300) : null;
   const rawProps = body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
   // Keep stored analytics small: oversized props are dropped, not stored.
   const props = JSON.stringify(rawProps).length <= MAX_PROPS_CHARS ? rawProps : { truncated: true };
