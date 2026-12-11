@@ -7,7 +7,24 @@ const clientPortalUrl = (
   process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "https://client.morgankaiser.com"
 ).replace(/\/$/, "");
 
+/**
+ * Sent on every page. No script-src policy yet: the site loads GA, GTM, Meta,
+ * Clarity and YouTube, so a script allowlist needs its own testing pass.
+ */
+const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests",
+  },
+];
+
 const nextConfig = {
+  poweredByHeader: false,
   reactStrictMode: true,
   output: "standalone",
   /**
@@ -84,6 +101,10 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
       {
         source: "/videos/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

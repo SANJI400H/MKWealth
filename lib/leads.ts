@@ -296,7 +296,12 @@ async function notifyByEmail(payload: LeadPayload) {
   }
 }
 
-export async function submitLead(body: LeadInput) {
+export type SubmitLeadOptions = {
+  /** The visitor opted in to marketing cookies. Without it, nothing is sent to Meta. */
+  marketingConsent?: boolean;
+};
+
+export async function submitLead(body: LeadInput, options: SubmitLeadOptions = {}) {
   const parsed = parseLead(body);
   if (!parsed.ok) return parsed;
 
@@ -309,20 +314,22 @@ export async function submitLead(body: LeadInput) {
     typeof (body as { event_id?: unknown }).event_id === "string"
       ? ((body as { event_id: string }).event_id)
       : newEventId();
-  void sendMetaCapiEvent({
-    eventName: "Lead",
-    eventId,
-    eventSourceUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.morgankaiser.com",
-    allowUserData: true,
-    userData: {
-      email: parsed.payload.email,
-      phone: parsed.payload.phone,
-    },
-    customData: {
-      content_name: parsed.payload.source,
-      lead_id: saved.ok ? saved.id : undefined,
-    },
-  });
+  if (options.marketingConsent) {
+    void sendMetaCapiEvent({
+      eventName: "Lead",
+      eventId,
+      eventSourceUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://www.morgankaiser.com",
+      allowUserData: true,
+      userData: {
+        email: parsed.payload.email,
+        phone: parsed.payload.phone,
+      },
+      customData: {
+        content_name: parsed.payload.source,
+        lead_id: saved.ok ? saved.id : undefined,
+      },
+    });
+  }
 
   return {
     ok: true as const,

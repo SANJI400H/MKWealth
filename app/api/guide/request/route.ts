@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
+import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import {
   cookieShouldBeSecure,
   createGuideAccessToken,
@@ -13,6 +15,9 @@ import {
  * could not be stored.
  */
 export async function POST(request: Request) {
+  const limited = rateLimited(request, RATE_LIMITS.lead);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -34,7 +39,7 @@ export async function POST(request: Request) {
     intent: typeof input.intent === "string" ? input.intent : "Investor Guide qualification",
     leadScoreHint: "tier_2",
     notes: cleanedNotes ? `${cleanedNotes} | guide_status=auto_approved` : "guide_status=auto_approved",
-  });
+  }, { marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")) });
 
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
