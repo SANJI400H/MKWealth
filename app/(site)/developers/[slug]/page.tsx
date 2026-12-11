@@ -5,14 +5,15 @@ import DeveloperDetailTabs from "@/components/invest/DeveloperDetailTabs";
 import { getDeveloperBySlug, getPublishedDevelopers } from "@/content/developers";
 import { pageMetadata } from "@/lib/metadata";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return getPublishedDevelopers().map((d) => ({ slug: d.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const d = getDeveloperBySlug(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const d = getDeveloperBySlug(slug);
   if (!d) return {};
   return pageMetadata({
     title: `${d.name} | Developer Analysis Framework | Morgan Kaiser`,
@@ -21,8 +22,9 @@ export function generateMetadata({ params }: Props): Metadata {
   });
 }
 
-export default function DeveloperPage({ params }: Props) {
-  const d = getDeveloperBySlug(params.slug);
+export default async function DeveloperPage({ params }: Props) {
+  const { slug } = await params;
+  const d = getDeveloperBySlug(slug);
   if (!d) notFound();
 
   return (

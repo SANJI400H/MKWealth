@@ -15,14 +15,15 @@ import { articleSchema } from "@/lib/schema";
 import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
  return getPublishedInsights().map((a) => ({ slug: a.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
- const article = getInsightBySlug(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+ const { slug } = await params;
+ const article = getInsightBySlug(slug);
  if (!article) return {};
  return pageMetadata({
  title: `${article.title} | Morgan Kaiser`,
@@ -76,8 +77,9 @@ function Block({ block }: { block: InsightBlock }) {
  );
 }
 
-export default function InsightArticlePage({ params }: Props) {
- const article = getInsightBySlug(params.slug);
+export default async function InsightArticlePage({ params }: Props) {
+ const { slug } = await params;
+ const article = getInsightBySlug(slug);
  if (!article) notFound();
 
  const category = insightCategories.find((c) => c.id === article.category);

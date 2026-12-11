@@ -4,14 +4,15 @@ import { ProjectListing } from "@/components/invest/CatalogueViews";
 import { getCatalogueProject, getShelfProjects } from "@/content/invest-catalogue";
 import { pageMetadata } from "@/lib/metadata";
 
-type Params = { slug: string };
+type Params = Promise<{ slug: string }>;
 
 export function generateStaticParams() {
   return getShelfProjects("commercial").map((project) => ({ slug: project.slug }));
 }
 
-export function generateMetadata({ params }: { params: Params }): Metadata {
-  const project = getCatalogueProject("commercial", params.slug);
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getCatalogueProject("commercial", slug);
   if (!project) return {};
   return pageMetadata({
     title: `${project.name} | Commercial | Morgan Kaiser`,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }: { params: Params }): Metadata {
   });
 }
 
-export default function CommercialProjectPage({ params }: { params: Params }) {
-  const project = getCatalogueProject("commercial", params.slug);
+export default async function CommercialProjectPage({ params }: { params: Params }) {
+  const { slug } = await params;
+  const project = getCatalogueProject("commercial", slug);
   if (!project) notFound();
   return <ProjectListing project={project} />;
 }

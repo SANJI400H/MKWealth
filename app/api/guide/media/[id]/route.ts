@@ -11,11 +11,12 @@ function storageConfig(): { url: string; key: string } | null {
 }
 
 /** Playlist only. Segment URLs point back at this site so the cookie is checked again. */
-export async function GET(_request: Request, ctx: { params: { id: string } }) {
+export async function GET(_request: Request, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params;
   const lead = await guideLeadFromCookies();
   if (!lead) return new NextResponse("Unauthorized", { status: 401 });
 
-  const guide = getPrivateGuide(ctx.params.id);
+  const guide = getPrivateGuide(params.id);
   if (!guide || !/^guide-\d{2}\/index\.m3u8$/.test(guide.objectPath)) {
     return new NextResponse("Not found", { status: 404 });
   }

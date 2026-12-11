@@ -35,7 +35,7 @@ function guardApiWrite(request: NextRequest, host: string, siteUrl: string, guid
   return null;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const host = request.headers.get("host")?.toLowerCase() ?? "";
   const { pathname } = request.nextUrl;
   const guideUrl = process.env.NEXT_PUBLIC_GUIDE_URL?.replace(/\/$/, "");

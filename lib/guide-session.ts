@@ -10,7 +10,7 @@ const leadCache = new Map<string, { ok: boolean; until: number }>();
 
 /** Signed cookie plus a live lead row. Fail closed if either check fails. */
 export async function guideLeadFromCookies(): Promise<{ leadId: string } | null> {
-  const access = await readGuideAccess(cookies().get(GUIDE_ACCESS_COOKIE)?.value);
+  const access = await readGuideAccess((await cookies()).get(GUIDE_ACCESS_COOKIE)?.value);
   if (!access) return null;
 
   const now = Date.now();

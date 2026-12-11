@@ -10,17 +10,18 @@ function storageConfig(): { url: string; key: string } | null {
   return getSupabaseServerConfig();
 }
 
-export async function GET(_request: Request, ctx: { params: { id: string; n: string } }) {
+export async function GET(_request: Request, ctx: { params: Promise<{ id: string; n: string }> }) {
+  const params = await ctx.params;
   const lead = await guideLeadFromCookies();
   if (!lead) return new NextResponse("Unauthorized", { status: 401 });
 
-  const guide = getPrivateGuide(ctx.params.id);
-  if (!/^\d{1,4}$/.test(ctx.params.n) || !guide) return new NextResponse("Not found", { status: 404 });
+  const guide = getPrivateGuide(params.id);
+  if (!/^\d{1,4}$/.test(params.n) || !guide) return new NextResponse("Not found", { status: 404 });
 
   const cfg = storageConfig();
   if (!cfg) return new NextResponse("Unavailable", { status: 503 });
 
-  const name = `seg${ctx.params.n.padStart(3, "0")}.ts`;
+  const name = `seg${params.n.padStart(3, "0")}.ts`;
   const upstream = await fetch(
     `${cfg.url}/storage/v1/object/authenticated/${GUIDE_VIDEO_BUCKET}/${guide.id}/${name}`,
     {

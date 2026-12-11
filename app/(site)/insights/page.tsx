@@ -21,12 +21,12 @@ function isCategoryId(value: string | undefined): value is InsightCategoryId {
  return Boolean(value && insightCategories.some((c) => c.id === value));
 }
 
-export default function InsightsHubPage({
+export default async function InsightsHubPage({
  searchParams,
 }: {
- searchParams: { category?: string };
+ searchParams: Promise<{ category?: string }>;
 }) {
- const categoryParam = searchParams.category;
+ const categoryParam = (await searchParams).category;
  const activeCategory = isCategoryId(categoryParam) ? categoryParam : null;
  const articles = activeCategory ? getInsightsByCategory(activeCategory) : getPublishedInsights();
  const activeLabel = activeCategory

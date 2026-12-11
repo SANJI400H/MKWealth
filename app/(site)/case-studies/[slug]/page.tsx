@@ -4,14 +4,15 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getCaseStudyBySlug, getPublishedCaseStudies } from "@/content/case-studies";
 import { pageMetadata } from "@/lib/metadata";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
   return getPublishedCaseStudies().map((c) => ({ slug: c.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const study = getCaseStudyBySlug(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const study = getCaseStudyBySlug(slug);
   if (!study) return {};
   return pageMetadata({
     title: `${study.title} | Case Study`,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }: Props): Metadata {
   });
 }
 
-export default function CaseStudyPage({ params }: Props) {
-  const study = getCaseStudyBySlug(params.slug);
+export default async function CaseStudyPage({ params }: Props) {
+  const { slug } = await params;
+  const study = getCaseStudyBySlug(slug);
   if (!study) notFound();
 
   return (
