@@ -1,75 +1,49 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { ChevronLeft } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Check, ChevronLeft, Lock } from "lucide-react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { guideQualifySteps } from "@/content/guide-qualify";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import PhoneInput from "@/components/forms/PhoneInput";
 
 type Answers = {
-  objective: string;
   budgetRange: string;
-  market: string;
   timeline: string;
-  financing: string;
   name: string;
   phone: string;
   email: string;
-  bestCallTime: string;
 };
 
-const empty: Answers = {
-  objective: "",
-  budgetRange: "",
-  market: "",
-  timeline: "",
-  financing: "",
-  name: "",
-  phone: "",
-  email: "",
-  bestCallTime: "",
-};
+const empty: Answers = { budgetRange: "", timeline: "", name: "", phone: "", email: "" };
 
 const fieldClass =
-  "mt-1 w-full rounded-md border border-ink/10 bg-paper px-3 py-2.5 text-base text-ink focus:border-maroon focus:outline-none";
+  "w-full rounded-xl border border-ink/10 bg-paper px-3.5 py-3 text-base text-ink placeholder:text-ink/35 transition focus:border-maroon focus:outline-none";
 
 type Props = {
   onApproved: () => void;
   className?: string;
 };
 
-/** Qualification → saved lead → immediate unlock (Morgan is notified by email). */
+/** Two taps + name, email, phone → saved lead → immediate unlock (Morgan is notified by email). */
 export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Answers>(empty);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [pending, setPending] = useState(false);
   const [marketOptIn, setMarketOptIn] = useState(false);
 
+  const total = guideQualifySteps.length;
   const step = guideQualifySteps[stepIndex]!;
-  const isLast = step.field === "contact";
-  const progress = ((stepIndex + 1) / guideQualifySteps.length) * 100;
-
-  const canContinue = useMemo(() => {
-    if (step.field === "contact") return false;
-    const key = step.field as keyof Answers;
-    return Boolean(answers[key]);
-  }, [answers, step.field]);
+  const isContact = step.field === "contact";
 
   const selectOption = (optionId: string) => {
-    if (step.field === "contact") return;
-    const key = step.field as keyof Answers;
+    if (isContact) return;
+    const key = step.field as "budgetRange" | "timeline";
     setAnswers((prev) => ({ ...prev, [key]: optionId }));
-    // One tap per question: move on as soon as an answer is picked.
     trackEvent("guide_qualify_step", { step: step.id, value: optionId });
-    window.setTimeout(() => setStepIndex((i) => Math.min(i + 1, guideQualifySteps.length - 1)), 180);
-  };
-
-  const goNext = () => {
-    if (!canContinue) return;
-    trackEvent("guide_qualify_step", { step: step.id, value: answers[step.field as keyof Answers] });
-    setStepIndex((i) => Math.min(i + 1, guideQualifySteps.length - 1));
+    // One tap per question: move on as soon as an answer is picked.
+    window.setTimeout(() => setStepIndex((i) => Math.min(i + 1, total - 1)), 160);
   };
 
   const goBack = () => {
@@ -80,19 +54,13 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!/^\+[1-9]\d{7,14}$/.test(answers.phone)) {
+      setError("Check your phone number: pick your country, then type the rest of the number.");
+      return;
+    }
     setLoading(true);
     try {
-      const notes = [
-        `objective=${answers.objective}`,
-        `budget=${answers.budgetRange}`,
-        `market=${answers.market}`,
-        `timeline=${answers.timeline}`,
-        `financing=${answers.financing}`,
-        answers.bestCallTime ? `best_call_time=${answers.bestCallTime}` : "",
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
+      const notes = [`budget=${answers.budgetRange}`, `timeline=${answers.timeline}`].join(" | ");
       const response = await fetch("/api/guide/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -102,33 +70,21 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
           phone: answers.phone,
           email: answers.email,
           intent: "Investor Guide qualification",
-          objective: answers.objective,
           budgetRange: answers.budgetRange,
-          market: answers.market,
           timeline: answers.timeline,
-          financing: answers.financing,
           notes,
           attribution: getAttribution(),
           marketingOptIn: marketOptIn,
         }),
       });
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-        status?: string;
-        message?: string;
-      };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; status?: string };
       if (!response.ok) {
         setError(data.error || "Something went wrong. Try again.");
         return;
       }
       trackEvent("guide_lead", { funnel: "guide_qualify", status: data.status ?? "unknown" });
       trackEvent("lead_score_signal", { signal: "guide_qualify_complete" });
-
-      if (data.status === "approved") {
-        onApproved();
-        return;
-      }
-      setPending(true);
+      onApproved();
     } catch {
       setError("Network error. Try again.");
     } finally {
@@ -136,147 +92,127 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
     }
   };
 
-  if (pending) {
-    return (
-      <div className={className ?? "mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-20 text-center"}>
-        <p className="eyebrow">Application received</p>
-        <h1 id="guide-form-title" className="font-display text-3xl font-bold text-ink sm:text-4xl">Pending Morgan’s review</h1>
-        <p className="text-ink-muted">
-          Your details are saved. If this screen stays up, refresh the page. A saved application opens the
-          guides on this browser.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className={className ?? "mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-6 py-14"}>
+    <div className={className ?? "mx-auto flex w-full max-w-lg flex-col gap-6 px-6 py-12"}>
       <div>
-        <p className="eyebrow">Private Investor Guide</p>
-        <h1 id="guide-form-title" className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">{step.title}</h1>
-        <p className="mt-3 text-ink-muted">{step.subtitle}</p>
-        <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-ink/10">
-          <div className="h-full bg-maroon transition-all duration-300" style={{ width: `${progress}%` }} />
+        <div className="flex items-center justify-between gap-3">
+          {stepIndex > 0 ? (
+            <button
+              type="button"
+              onClick={goBack}
+              className="-ml-1 inline-flex items-center gap-1 rounded-full px-1 py-1 text-sm font-semibold text-ink-muted hover:text-maroon"
+            >
+              <ChevronLeft size={16} strokeWidth={1.75} aria-hidden />
+              Back
+            </button>
+          ) : (
+            <p className="eyebrow">Free Investor Guide</p>
+          )}
+          <p className="text-xs font-semibold tabular-nums text-ink-muted">
+            {stepIndex + 1} / {total}
+          </p>
         </div>
-        <p className="mt-2 text-xs text-ink-muted">
-          Step {stepIndex + 1} of {guideQualifySteps.length}
-        </p>
+        <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden>
+          {guideQualifySteps.map((s, i) => (
+            <span
+              key={s.id}
+              className={`h-1 rounded-full transition-colors duration-300 ${i <= stepIndex ? "bg-maroon" : "bg-ink/10"}`}
+            />
+          ))}
+        </div>
+        <h1
+          id="guide-form-title"
+          className="mt-6 font-display text-2xl font-bold leading-tight text-ink sm:text-[1.75rem]"
+        >
+          {step.title}
+        </h1>
+        {isContact ? (
+          <p className="mt-2 text-sm text-ink-muted">All 7 films unlock the moment you tap the button.</p>
+        ) : null}
       </div>
 
-      {!isLast && step.options ? (
-        <div className="grid gap-3">
-          {step.options.map((option) => {
-            const selected = answers[step.field as keyof Answers] === option.id;
+      {!isContact && step.options ? (
+        <div key={step.id} className="guide-rise grid gap-2.5 sm:grid-cols-2">
+          {step.options.map((option, i) => {
+            const selected = answers[step.field as "budgetRange" | "timeline"] === option.id;
+            const lastOdd = step.options!.length % 2 === 1 && i === step.options!.length - 1;
             return (
               <button
                 key={option.id}
                 type="button"
                 onClick={() => selectOption(option.id)}
-                className={`rounded-md border px-4 py-4 text-left transition ${
-                  selected
-                    ? "border-ink bg-ink text-paper"
-                    : "border-ink/10 bg-paper text-ink hover:border-ink/30"
-                }`}
                 aria-pressed={selected}
+                className={`group flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-[15px] font-semibold transition ${
+                  lastOdd ? "sm:col-span-2" : ""
+                } ${
+                  selected
+                    ? "border-maroon bg-maroon text-paper"
+                    : "border-ink/10 bg-paper text-ink hover:border-maroon/50 hover:bg-maroon/[0.03]"
+                }`}
               >
-                <span className="block font-display text-base font-bold">{option.label}</span>
-                {option.description ? (
-                  <span
-                    className={`mt-1.5 block text-sm leading-snug ${
-                      selected ? "text-paper/75" : "text-ink-muted"
-                    }`}
-                  >
-                    {option.description}
-                  </span>
-                ) : null}
+                {option.label}
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
+                    selected ? "border-paper bg-paper text-maroon" : "border-ink/20 group-hover:border-maroon/50"
+                  }`}
+                  aria-hidden
+                >
+                  {selected ? <Check size={12} strokeWidth={3} /> : null}
+                </span>
               </button>
             );
           })}
         </div>
       ) : null}
 
-      {isLast ? (
-        <form onSubmit={onSubmit} className="space-y-4">
-          <label className="block text-sm">
-            <span className="text-ink-muted">Full name</span>
+      {isContact ? (
+        <form onSubmit={onSubmit} className="guide-rise space-y-3.5">
+          <label className="block">
+            <span className="sr-only">Full name</span>
             <input
               className={fieldClass}
               required
               minLength={2}
               autoComplete="name"
+              placeholder="Full name"
               value={answers.name}
               onChange={(e) => setAnswers((p) => ({ ...p, name: e.target.value }))}
             />
           </label>
-          <label className="block text-sm">
-            <span className="text-ink-muted">Best email</span>
+          <label className="block">
+            <span className="sr-only">Email</span>
             <input
               className={fieldClass}
               type="email"
               required
               autoComplete="email"
+              placeholder="Email"
               value={answers.email}
               onChange={(e) => setAnswers((p) => ({ ...p, email: e.target.value }))}
             />
           </label>
-          <label className="block text-sm">
-            <span className="text-ink-muted">Best phone / WhatsApp</span>
-            <input
-              className={fieldClass}
-              required
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="+971…"
-              value={answers.phone}
-              onChange={(e) => setAnswers((p) => ({ ...p, phone: e.target.value }))}
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="text-ink-muted">Best time to call (optional)</span>
-            <textarea
-              className={`${fieldClass} min-h-[80px] resize-y`}
-              rows={2}
-              placeholder="Timezone and preferred window…"
-              value={answers.bestCallTime}
-              onChange={(e) => setAnswers((p) => ({ ...p, bestCallTime: e.target.value }))}
-            />
-          </label>
-          <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
-          {error ? <p className="text-sm text-maroon">{error}</p> : null}
-          <p className="text-xs text-ink-muted">
-            Free. Your details unlock all 7 films on this browser straight away.
+          <PhoneInput
+            required
+            aria-label="Phone / WhatsApp number"
+            value={answers.phone}
+            onChange={(phone) => setAnswers((p) => ({ ...p, phone }))}
+          />
+          <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} className="pt-1" />
+          {error ? (
+            <p role="alert" className="text-sm text-maroon">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" className="btn-primary w-full justify-center gap-2 !py-3.5 text-[15px]" disabled={loading}>
+            {loading ? "Unlocking…" : "Unlock the free guide"}
+            {loading ? null : <ArrowRight size={16} strokeWidth={2} aria-hidden />}
+          </button>
+          <p className="flex items-center justify-center gap-1.5 text-xs text-ink-muted">
+            <Lock size={12} strokeWidth={2} aria-hidden />
+            Free. No spam. Morgan may reach out on WhatsApp.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" className="btn-ghost-dark inline-flex w-full items-center justify-center gap-1.5 sm:w-auto" onClick={goBack}>
-              <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
-              Back
-            </button>
-            <button type="submit" className="btn-primary w-full justify-center sm:w-auto" disabled={loading}>
-              {loading ? "Submitting…" : "Unlock the guides"}
-            </button>
-          </div>
         </form>
-      ) : (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            className="btn-ghost-dark inline-flex w-full items-center justify-center gap-1.5 disabled:opacity-40 sm:w-auto"
-            onClick={goBack}
-            disabled={stepIndex === 0}
-          >
-            <ChevronLeft size={16} strokeWidth={1.5} aria-hidden />
-            Back
-          </button>
-          <button
-            type="button"
-            className="btn-primary w-full justify-center sm:w-auto disabled:opacity-50"
-            disabled={!canContinue}
-            onClick={goNext}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

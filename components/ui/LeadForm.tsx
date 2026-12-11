@@ -1,6 +1,7 @@
 "use client";
 
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import PhoneInput from "@/components/forms/PhoneInput";
 import { useState, type FormEvent } from "react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import type { LeadSource } from "@/lib/leads";
@@ -122,20 +123,15 @@ export default function LeadForm({
       </label>
 
       {requirePhone ? (
-        <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
-          {phoneLabel}
-          <input
-            name="phone"
-            type="tel"
-            inputMode="tel"
+        <div className="flex flex-col gap-1.5 text-sm text-ink-muted">
+          <span>{phoneLabel}</span>
+          <PhoneInput
             required
-            autoComplete="tel"
-            placeholder="+971 …"
+            aria-label={typeof phoneLabel === "string" ? phoneLabel : "Phone number"}
             value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            className={fieldClass}
+            onChange={(phone) => update("phone", phone)}
           />
-        </label>
+        </div>
       ) : null}
 
       <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
