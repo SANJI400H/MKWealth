@@ -1,6 +1,7 @@
 "use client";
 
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import PhoneInput from "@/components/forms/PhoneInput";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution, trackEvent } from "@/lib/analytics";
@@ -144,17 +145,10 @@ export default function AnalyseForm() {
             onChange={(e) => update("email", e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm text-ink-muted sm:col-span-2">
-          WhatsApp / phone
-          <input
-            required
-            type="tel"
-            placeholder="+971 …"
-            className={fieldClass}
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-          />
-        </label>
+        <div className="flex flex-col gap-1.5 text-sm text-ink-muted sm:col-span-2">
+          <span>WhatsApp / phone</span>
+          <PhoneInput required aria-label="WhatsApp / phone number" value={form.phone} onChange={(phone) => update("phone", phone)} />
+        </div>
         <label className="flex flex-col gap-1.5 text-sm text-ink-muted sm:col-span-2">
           Property / project name (optional)
           <input

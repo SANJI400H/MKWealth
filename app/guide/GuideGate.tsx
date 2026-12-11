@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import GuideExperience from "./GuideExperience";
 import GuideQualifyFlow from "@/components/guide/GuideQualifyFlow";
 import BrandLogo from "@/components/ui/BrandLogo";
+import { X } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { useRouter } from "next/navigation";
 
@@ -112,24 +113,25 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="guide-form-title"
-            className="guide-rise relative flex max-h-[min(88dvh,860px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-paper text-ink shadow-[0_24px_80px_rgba(17,17,17,0.45)]"
+            className="guide-rise relative flex max-h-[min(92dvh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-paper text-ink shadow-[0_24px_80px_rgba(17,17,17,0.45)]"
           >
-            <div className="flex items-center justify-between gap-4 border-b border-silver/80 px-5 py-3 sm:px-7">
+            <div className="flex items-center justify-between gap-4 border-b border-silver/60 px-5 py-2.5 sm:px-7">
               <BrandLogo size="nav" />
               <div className="flex items-center gap-4">
-                <a href={siteConfig.siteUrl} className="text-sm font-semibold text-ink-muted hover:text-maroon">
+                <a href={siteConfig.siteUrl} className="hidden text-sm font-semibold text-ink-muted hover:text-maroon sm:inline">
                   Back to website
                 </a>
                 <button
                   type="button"
-                  className="text-sm font-semibold text-ink-muted hover:text-maroon"
+                  aria-label="Close"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition hover:bg-ink/5 hover:text-maroon"
                   onClick={() => setFormOpen(false)}
                 >
-                  Close
+                  <X size={18} strokeWidth={1.75} aria-hidden />
                 </button>
               </div>
             </div>
-            <div className="overflow-y-auto px-5 py-6 sm:px-7">
+            <div className="overflow-y-auto px-5 pb-7 pt-5 sm:px-7 sm:pb-8 sm:pt-6">
               {error === "invalid" ? (
                 <p className="mb-4 text-sm text-maroon">
                   That unlock link is invalid or expired. Submit a new application below.

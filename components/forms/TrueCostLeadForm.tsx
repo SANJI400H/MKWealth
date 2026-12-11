@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import PhoneInput from "@/components/forms/PhoneInput";
 import Link from "next/link";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { trueCostWorksheet } from "@/content/true-cost-worksheet";
@@ -109,18 +110,10 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
           className={fieldClass}
         />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
-        WhatsApp / phone
-        <input
-          required
-          type="tel"
-          autoComplete="tel"
-          placeholder="+971…"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className={fieldClass}
-        />
-      </label>
+      <div className="flex flex-col gap-1.5 text-sm text-ink-muted">
+        <span>WhatsApp / phone</span>
+        <PhoneInput required aria-label="WhatsApp / phone number" value={phone} onChange={setPhone} />
+      </div>
       <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full justify-center">

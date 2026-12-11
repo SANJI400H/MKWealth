@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import BookingSchedule from "@/components/booking/BookingSchedule";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import PhoneInput from "@/components/forms/PhoneInput";
 
 const fieldClass =
   "w-full rounded-lg border border-ink/10 bg-paper/70 px-4 py-3.5 text-ink shadow-sm backdrop-blur-sm placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none focus:ring-1 focus:ring-maroon/30";
@@ -116,18 +117,10 @@ export default function StrategySessionForm() {
           className={`${fieldClass} text-center`}
         />
       </label>
-      <label className="flex flex-col items-center gap-2 text-sm text-ink-muted">
-        Phone number
-        <input
-          required
-          type="tel"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className={`${fieldClass} text-center`}
-          placeholder="+971…"
-        />
-      </label>
+      <div className="flex flex-col items-center gap-2 text-sm text-ink-muted">
+        <span>Phone / WhatsApp</span>
+        <PhoneInput required aria-label="Phone / WhatsApp number" value={phone} onChange={setPhone} />
+      </div>
       <label className="flex flex-col items-center gap-2 text-sm text-ink-muted">
         Do you currently own property?
         <select
