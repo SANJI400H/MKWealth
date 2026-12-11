@@ -243,3 +243,19 @@ jobs:
           done
           echo "Site did not answer at $PUBLIC_URL" >&2
           exit 1
+
+      # Tell Bing (and the other IndexNow engines) that pages changed. ChatGPT search
+      # leans on Bing's index. The key is public by design: /<key>.txt proves ownership.
+      - name: Notify search engines (IndexNow)
+        if: steps.current.outputs.deploy == 'true' && env.PUBLIC_URL != ''
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: 492ec597a544eb7e44d3e94ff81f75d0
+        run: |
+          host="$(printf '%s' "$PUBLIC_URL" | sed -E 's#^https?://##; s#/.*$##')"
+          curl --fail --silent --max-time 20 "$PUBLIC_URL/sitemap.xml" \
+            | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g' | head -n 10000 \
+            | jq -Rn --arg host "$host" --arg key "$INDEXNOW_KEY" --arg loc "$PUBLIC_URL/$INDEXNOW_KEY.txt" \
+                '{host: $host, key: $key, keyLocation: $loc, urlList: [inputs]}' \
+            | curl --silent --show-error --max-time 30 -o /dev/null -w 'IndexNow HTTP %{http_code}\n' \
+                -H 'Content-Type: application/json; charset=utf-8' --data-binary @- https://api.indexnow.org/indexnow

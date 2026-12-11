@@ -4,7 +4,7 @@ import { regulatory } from "@/content/regulatory";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
- title: "Disclaimer | Morgan Kaiser",
+ title: "Investment Disclaimer | Morgan Kaiser",
  description: "Investment and content disclaimer for Morgan Kaiser educational materials and tools.",
  path: "/disclaimer",
 });

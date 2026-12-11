@@ -16,7 +16,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = pageMetadata({
  title: "UAE Property Portfolio Strategist | Morgan Kaiser",
  description:
- "Morgan Kaiser. UAE Property Portfolio Strategist. Vision first, strategy second, property third. Numbers-led guidance for international investors across Dubai, Abu Dhabi and Ras Al Khaimah.",
+ "Morgan Kaiser, UAE property portfolio strategist. Numbers-led guidance for international investors buying in Dubai, Abu Dhabi and Ras Al Khaimah.",
  path: "/",
 });
 

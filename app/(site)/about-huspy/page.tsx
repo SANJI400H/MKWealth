@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About Huspy | Morgan Kaiser",
+  title: "Morgan Kaiser and Huspy: Mortgage Partnership",
   description:
     "Morgan Kaiser works in partnership with Huspy. Financing coordination and a wider platform sit behind the advice.",
   path: "/about-huspy",

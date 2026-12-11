@@ -4,8 +4,8 @@ import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = pageMetadata({
- title: "Terms of Use | Morgan Kaiser",
- description: "Terms of use for the Morgan Kaiser website.",
+ title: "Terms of Use | Morgan Kaiser UAE Property",
+ description: "Terms of use for the Morgan Kaiser website, its calculators, guides and UAE property investment content.",
  path: "/terms",
 });
 

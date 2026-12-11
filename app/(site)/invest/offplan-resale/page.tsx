@@ -3,8 +3,8 @@ import { ShelfListing } from "@/components/invest/CatalogueViews";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Offplan resale | Morgan Kaiser",
-  description: "Part-paid homes in unfinished communities: Palm Jebel Ali, The Hills, Al Naseem and Ramhan Island.",
+  title: "Off-Plan Resale Property in the UAE | Morgan Kaiser",
+  description: "Part-paid off-plan homes for resale in unfinished UAE communities: Palm Jebel Ali, The Hills, Al Naseem and Ramhan Island.",
   path: "/invest/offplan-resale",
 });
 
