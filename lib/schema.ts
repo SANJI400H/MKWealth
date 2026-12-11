@@ -1,12 +1,28 @@
 import type { InsightArticle } from "@/content/insights";
+import { morganProfile } from "@/content/morgan-profile";
 import { absoluteUrl, siteConfig } from "./site-config";
 
 export function personSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${siteConfig.siteUrl}/#person`,
     name: siteConfig.name,
     jobTitle: siteConfig.role,
+    description: `${siteConfig.role} in Dubai advising international investors on Dubai, Abu Dhabi and Ras Al Khaimah property.`,
+    knowsAbout: [
+      "Dubai real estate investment",
+      "Abu Dhabi real estate investment",
+      "Off-plan property",
+      "UAE mortgages",
+      "Rental yield analysis",
+      "Property portfolio strategy",
+    ],
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "Broker registration",
+      name: morganProfile.reraOrDldCredential,
+    },
     url: siteConfig.siteUrl,
     image: absoluteUrl("/images/morgan-portrait.jpg"),
     worksFor: {
@@ -23,11 +39,27 @@ export function personSchema() {
   };
 }
 
+export function websiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteConfig.siteUrl}/#website`,
+    name: siteConfig.name,
+    url: siteConfig.siteUrl,
+    inLanguage: "en",
+    publisher: { "@id": `${siteConfig.siteUrl}/#person` },
+  };
+}
+
 export function realEstateAgentSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
+    "@id": `${siteConfig.siteUrl}/#agent`,
     name: siteConfig.name,
+    description: siteConfig.role,
+    telephone: `+${siteConfig.whatsappNumber}`,
+    founder: { "@id": `${siteConfig.siteUrl}/#person` },
     image: absoluteUrl("/images/morgan-portrait.jpg"),
     url: siteConfig.siteUrl,
     areaServed: [

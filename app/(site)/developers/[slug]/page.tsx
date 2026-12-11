@@ -4,6 +4,10 @@ import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import DeveloperDetailTabs from "@/components/invest/DeveloperDetailTabs";
 import { getDeveloperBySlug, getPublishedDevelopers } from "@/content/developers";
 import { pageMetadata } from "@/lib/metadata";
+import { buildTitle, clampDescription } from "@/lib/seo-text";
+
+const MARKET_LABEL = { dubai: "Dubai", "abu-dhabi": "Abu Dhabi", rak: "Ras Al Khaimah" } as const;
+
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = getDeveloperBySlug(slug);
   if (!d) return {};
   return pageMetadata({
-    title: `${d.name} | Developer Analysis Framework | Morgan Kaiser`,
-    description: d.tagline,
+    title: buildTitle(`${d.name} Developer Review`, d.markets.map((m) => MARKET_LABEL[m]).join(" & ")),
+    description: clampDescription([d.tagline, d.overview, d.paymentPlanNotes]),
     path: `/developers/${d.slug}`,
   });
 }

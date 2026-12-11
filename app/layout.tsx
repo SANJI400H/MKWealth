@@ -12,7 +12,7 @@ import Clarity from "@/components/analytics/Clarity";
 import AnalyticsProvider from "@/components/analytics/AnalyticsProvider";
 import AttributionCapture from "@/components/analytics/AttributionCapture";
 import ConsentBanner from "@/components/consent/ConsentBanner";
-import { personSchema, realEstateAgentSchema } from "@/lib/schema";
+import { personSchema, realEstateAgentSchema, websiteSchema } from "@/lib/schema";
 import { siteConfig } from "@/lib/site-config";
 import { consentModeDefaultScript } from "@/lib/consent";
 
@@ -45,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-body bg-paper text-ink antialiased">
         <GoogleTagManagerNoscript />
+        <JsonLd data={websiteSchema()} />
         <JsonLd data={personSchema()} />
         <JsonLd data={realEstateAgentSchema()} />
         <GoogleTagManager />

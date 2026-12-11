@@ -3,8 +3,8 @@ import { ShelfListing } from "@/components/invest/CatalogueViews";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Offplan | Morgan Kaiser",
-  description: "Home launches still sold by the developer, with the price, payment plan and handover from the stock list.",
+  title: "Off-Plan Property in Dubai & Abu Dhabi | Morgan Kaiser",
+  description: "Off-plan launches in Dubai and Abu Dhabi still sold by the developer, with the starting price, payment plan and handover for each project.",
   path: "/invest/offplan",
 });
 

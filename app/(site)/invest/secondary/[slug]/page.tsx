@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ProjectListing } from "@/components/invest/CatalogueViews";
 import { getCatalogueProject, getShelfProjects } from "@/content/invest-catalogue";
 import { pageMetadata } from "@/lib/metadata";
+import { projectSeo } from "@/lib/seo-text";
 
 type Params = Promise<{ slug: string }>;
 
@@ -15,8 +16,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const project = getCatalogueProject("secondary", slug);
   if (!project) return {};
   return pageMetadata({
-    title: `${project.name} | Secondary | Morgan Kaiser`,
-    description: `Ready villas in ${project.name}. Unit and price are not published.`,
+    ...projectSeo(project),
     path: `/invest/secondary/${project.slug}`,
   });
 }
