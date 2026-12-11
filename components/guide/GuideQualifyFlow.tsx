@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { ChevronLeft } from "lucide-react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { guideQualifySteps } from "@/content/guide-qualify";
+import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 
 type Answers = {
   objective: string;
@@ -44,6 +45,7 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(false);
+  const [marketOptIn, setMarketOptIn] = useState(false);
 
   const step = guideQualifySteps[stepIndex]!;
   const isLast = step.field === "contact";
@@ -59,6 +61,9 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
     if (step.field === "contact") return;
     const key = step.field as keyof Answers;
     setAnswers((prev) => ({ ...prev, [key]: optionId }));
+    // One tap per question: move on as soon as an answer is picked.
+    trackEvent("guide_qualify_step", { step: step.id, value: optionId });
+    window.setTimeout(() => setStepIndex((i) => Math.min(i + 1, guideQualifySteps.length - 1)), 180);
   };
 
   const goNext = () => {
@@ -104,6 +109,7 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
           financing: answers.financing,
           notes,
           attribution: getAttribution(),
+          marketingOptIn: marketOptIn,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -235,9 +241,10 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
               onChange={(e) => setAnswers((p) => ({ ...p, bestCallTime: e.target.value }))}
             />
           </label>
+          <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
           {error ? <p className="text-sm text-maroon">{error}</p> : null}
           <p className="text-xs text-ink-muted">
-            Your name, email, and WhatsApp number unlock the full guide series on this browser.
+            Free. Your details unlock all 7 films on this browser straight away.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <button type="button" className="btn-ghost-dark inline-flex w-full items-center justify-center gap-1.5 sm:w-auto" onClick={goBack}>

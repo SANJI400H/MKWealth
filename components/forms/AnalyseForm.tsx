@@ -1,5 +1,6 @@
 "use client";
 
+import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { getAttribution, trackEvent } from "@/lib/analytics";
@@ -42,6 +43,7 @@ export default function AnalyseForm() {
   const [form, setForm] = useState<FormState>(empty);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [marketOptIn, setMarketOptIn] = useState(false);
   const [showMore, setShowMore] = useState(false);
 
   const calculatorSnapshot = useMemo(() => {
@@ -83,6 +85,7 @@ export default function AnalyseForm() {
           intent: form.marketType || "investment-analysis",
           calculatorSnapshot,
           attribution: getAttribution(),
+          marketingOptIn: marketOptIn,
           leadScoreHint: "high",
         }),
       });
@@ -235,6 +238,7 @@ export default function AnalyseForm() {
         </div>
       ) : null}
 
+      <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       <button type="submit" disabled={status === "submitting"} className="btn-primary disabled:opacity-60">

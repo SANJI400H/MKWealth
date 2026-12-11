@@ -15,12 +15,24 @@ type Props = {
 
 const panelClass = "flex w-full flex-col gap-6";
 
+/** Titles only (the films stay server-side). Order matches the series. */
+const FILMS = [
+  "Introduction to the UAE market",
+  "Investing in Dubai",
+  "Investing in Abu Dhabi",
+  "Investing in Ras Al Khaimah",
+  "Gross vs net yield",
+  "How and why to use leverage",
+  "Series wrap-up",
+];
+
 /** Dedicated guide stage: lead form first, then one video at a time. */
 export default function GuideGate({ initialUnlocked, error }: Props) {
   const router = useRouter();
   const titleId = useId();
   const [unlocked, setUnlocked] = useState(initialUnlocked);
-  const [formOpen, setFormOpen] = useState(!initialUnlocked);
+  // Value first: the visitor sees what's inside before any questions.
+  const [formOpen, setFormOpen] = useState(false);
 
   useEffect(() => {
     if (initialUnlocked) setUnlocked(true);
@@ -63,16 +75,26 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-16 text-center">
           {formOpen ? null : (
             <>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-silver">Private series</p>
-              <h1 id={titleId} className="mt-4 max-w-xl font-display text-4xl font-bold tracking-tight text-paper sm:text-6xl">
-                The investor guide
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-silver">Free investor guide</p>
+              <h1 id={titleId} className="mt-4 max-w-2xl font-display text-4xl font-bold tracking-tight text-paper sm:text-6xl">
+                Understand the UAE market before you spend a dirham.
               </h1>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-silver">
-                Watch Morgan&apos;s private briefings, one at a time. Your details open the series on this browser.
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-silver">
+                Seven short films from Morgan Kaiser on where to invest, how to read a yield properly and when
+                leverage works for you. Answer five quick questions and the whole series opens.
               </p>
+              <ol className="mt-8 grid w-full max-w-2xl gap-2 text-left sm:grid-cols-2">
+                {FILMS.map((film, i) => (
+                  <li key={film} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-paper">
+                    <span className="font-display text-xs font-bold text-silver">{String(i + 1).padStart(2, "0")}</span>
+                    {film}
+                  </li>
+                ))}
+              </ol>
               <button type="button" className="btn-primary mt-8" onClick={() => setFormOpen(true)}>
-                Free Guide
+                Get free access
               </button>
+              <p className="mt-3 text-xs text-silver">Free · About a minute · Watch on any device</p>
             </>
           )}
         </div>

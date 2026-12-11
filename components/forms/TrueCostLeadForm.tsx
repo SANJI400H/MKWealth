@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import Link from "next/link";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { trueCostWorksheet } from "@/content/true-cost-worksheet";
@@ -34,6 +35,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
   const [phone, setPhone] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [marketOptIn, setMarketOptIn] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +55,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
           leadScoreHint: "base",
           notes: "true_cost_worksheet_unlock",
           attribution: getAttribution(),
+          marketingOptIn: marketOptIn,
         }),
       });
 
@@ -118,6 +121,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
           className={fieldClass}
         />
       </label>
+      <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full justify-center">
         {status === "submitting" ? "Unlocking…" : "Unlock the True Cost worksheet"}

@@ -10,7 +10,8 @@ type GuideItem = { id: string; title: string; index: number };
 /**
  * One private video at a time. The element points at the same-origin media
  * route, which checks the guide cookie. Storage paths never reach the browser.
- * The series ends on a newsletter consent screen, then returns to the main site.
+ * The series ends with the next step (a free strategy session) and an optional
+ * market-report signup, confirmed by email.
  */
 export default function GuideExperience() {
   const [guides, setGuides] = useState<GuideItem[] | null>(null);
@@ -20,6 +21,7 @@ export default function GuideExperience() {
   const [consent, setConsent] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState("");
+  const [joinedEmail, setJoinedEmail] = useState("");
   const started = useRef(new Set<string>());
   const armed = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -123,13 +125,13 @@ export default function GuideExperience() {
         method: "POST",
         credentials: "same-origin",
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; email?: string };
       if (!response.ok) {
         setJoinError(data.error || "The signup could not be saved. Try again.");
         return;
       }
-      trackEvent("newsletter_signup", { funnel: "guide_complete" });
-      leaveForSite();
+      trackEvent("newsletter_signup", { funnel: "guide_complete", double_opt_in: "pending" });
+      setJoinedEmail(data.email || "your inbox");
     } catch {
       setJoinError("Network error. Try again, or go back to the website.");
     } finally {
@@ -182,27 +184,52 @@ export default function GuideExperience() {
         <div>
           <p className="text-sm text-silver">Series complete</p>
           <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-paper sm:text-5xl">
-            Stay on Morgan&apos;s list
+            Now make it about your capital.
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-silver">
-            The private series is finished. Morgan can email you when a market note is worth your time.
-            Joining is separate from the details you already gave.
+            The series gives you the framework. A free 30-minute session with Morgan applies it to your budget,
+            timeline and goals, before any property is on the table.
           </p>
+          <a href={`${siteConfig.siteUrl}/strategy-session`} className="btn-primary mt-6 inline-flex w-full justify-center sm:w-auto">
+            Book your free strategy session
+          </a>
         </div>
-        <label className="flex items-start gap-3 text-left text-sm leading-relaxed text-paper">
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4 accent-maroon"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-          />
-          <span>Yes, email me those notes.</span>
-        </label>
-        {joinError ? <p className="text-sm text-maroon">{joinError}</p> : null}
+
+        <div className="border-t border-white/15 pt-8">
+          <p className="font-display text-xl font-bold text-paper">Stay current, once a month</p>
+          {joinedEmail ? (
+            <p className="mt-3 text-sm leading-relaxed text-silver" role="status">
+              Check {joinedEmail}: click the confirmation link and you&apos;re on Morgan&apos;s monthly market report.
+            </p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm leading-relaxed text-silver">
+                Morgan&apos;s monthly UAE market report: prices, launches and yields worth knowing. Free, and you can
+                unsubscribe any time.
+              </p>
+              <label className="mt-4 flex items-start gap-3 text-left text-sm leading-relaxed text-paper">
+                <input
+                  type="checkbox"
+                  className="mt-1 h-4 w-4 accent-maroon"
+                  checked={consent}
+                  onChange={(event) => setConsent(event.target.checked)}
+                />
+                <span>Yes, email me the monthly market report.</span>
+              </label>
+              {joinError ? <p className="mt-2 text-sm text-maroon">{joinError}</p> : null}
+              <button
+                type="button"
+                className={`${outlineButton} mt-4 disabled:opacity-50`}
+                disabled={!consent || joining}
+                onClick={() => void joinList()}
+              >
+                {joining ? "Saving…" : "Send me the report"}
+              </button>
+            </>
+          )}
+        </div>
+
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-          <button type="button" className="btn-primary w-full justify-center disabled:opacity-50 sm:w-auto" disabled={!consent || joining} onClick={() => void joinList()}>
-            {joining ? "Saving…" : "Join the list"}
-          </button>
           <button type="button" className={outlineButton} onClick={leaveForSite}>
             Back to website
           </button>

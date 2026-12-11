@@ -3,16 +3,17 @@
 import { useState, type FormEvent } from "react";
 import BookingSchedule from "@/components/booking/BookingSchedule";
 import { getAttribution, trackEvent } from "@/lib/analytics";
+import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 
 const fieldClass =
   "w-full rounded-lg border border-ink/10 bg-paper/70 px-4 py-3.5 text-ink shadow-sm backdrop-blur-sm placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none focus:ring-1 focus:ring-maroon/30";
 
 const CAPITAL_OPTIONS = [
+  "Under AED 1M",
+  "AED 1M to 2M",
   "AED 2M to 5M",
   "AED 5M to 10M",
   "AED 10M+",
-  "AED 1M to 2M",
-  "Under AED 1M",
   "Prefer to discuss",
 ] as const;
 
@@ -27,10 +28,11 @@ export default function StrategySessionForm() {
   const [phone, setPhone] = useState("");
   const [ownsProperty, setOwnsProperty] = useState("");
   const [capital, setCapital] = useState("");
+  const [marketOptIn, setMarketOptIn] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState(
-    "Morgan will review your request. If approved, you will receive a calendar invitation with Google Meet.",
+    "Pick a time below. Morgan confirms every session personally and sends the Google Meet link.",
   );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -52,6 +54,7 @@ export default function StrategySessionForm() {
           intent: "30-minute-strategy-session",
           attribution: getAttribution(),
           leadScoreHint: "high",
+          marketingOptIn: marketOptIn,
         }),
       });
 
@@ -78,7 +81,7 @@ export default function StrategySessionForm() {
   if (status === "success") {
     return (
       <div className="w-full rounded-2xl border border-maroon/20 bg-maroon/[0.06] px-6 py-8 text-center backdrop-blur-md">
-        <p className="font-display text-xl font-bold text-ink">Request received.</p>
+        <p className="font-display text-xl font-bold text-ink">Got it. Now pick a time.</p>
         <p className="mx-auto mt-3 max-w-md text-ink-muted leading-relaxed">{successMessage}</p>
         <div className="mt-8 text-left">
           <BookingSchedule />
@@ -162,6 +165,8 @@ export default function StrategySessionForm() {
         </select>
       </label>
 
+      <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
+
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
 
       <div className="mt-2 flex w-full justify-center">
@@ -170,11 +175,11 @@ export default function StrategySessionForm() {
           disabled={status === "submitting"}
           className="btn-primary w-full justify-center sm:w-auto"
         >
-          {status === "submitting" ? "Sending…" : "Request strategy session"}
+          {status === "submitting" ? "Sending…" : "Book my free session"}
         </button>
       </div>
       <p className="mx-auto max-w-sm text-xs leading-relaxed text-ink-muted">
-        Your details are sent first. If the request is accepted, you can choose a time below. Morgan still confirms the session.
+        Free, 30 minutes, on Google Meet. Next you pick a time, and Morgan confirms it personally.
       </p>
     </form>
   );

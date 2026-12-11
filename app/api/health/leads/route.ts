@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { marketingFromAddress, resendApiKey } from "@/lib/email";
 import { leadSheetConfigured } from "@/lib/lead-sheet";
 import { getSupabaseAdmin, missingSupabaseEnv } from "@/lib/supabase/admin";
 
@@ -29,9 +30,10 @@ export async function GET(request: Request) {
   const present = {
     SUPABASE_URL: configured("SUPABASE_URL") || configured("NEXT_PUBLIC_SUPABASE_URL"),
     SUPABASE_SERVICE_ROLE_KEY: configured("SUPABASE_SERVICE_ROLE_KEY"),
-    RESEND_API_KEY: configured("RESEND_API_KEY"),
-    LEAD_NOTIFY_EMAIL: configured("LEAD_NOTIFY_EMAIL"),
-    LEAD_FROM_EMAIL: configured("LEAD_FROM_EMAIL"),
+    RESEND_API_KEY: resendApiKey() !== null,
+    LEAD_NOTIFY_EMAIL: configured("LEAD_NOTIFY_EMAIL") && !/\.invalid$|@example\./i.test(process.env.LEAD_NOTIFY_EMAIL ?? ""),
+    SENDER_ADDRESS: marketingFromAddress() !== null,
+    RESEND_AUDIENCE_ID: configured("RESEND_AUDIENCE_ID"),
     GOOGLE_SHEET: leadSheetConfigured(),
     GTM: configured("NEXT_PUBLIC_GTM_ID"),
     GA4: configured("NEXT_PUBLIC_GA_MEASUREMENT_ID"),

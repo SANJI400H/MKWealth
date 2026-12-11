@@ -24,7 +24,7 @@ export const guideQualifySteps: GuideQualifyStep[] = [
   {
     id: "objective",
     title: "What are you here for?",
-    subtitle: "Morgan works selectively. This helps route the right briefings.",
+    subtitle: "Pick the closest. It helps Morgan point you to the right films.",
     field: "objective",
     options: [
       {
@@ -101,9 +101,9 @@ export const guideQualifySteps: GuideQualifyStep[] = [
   },
   {
     id: "contact",
-    title: "Unlock the Investor Guide",
+    title: "Where should we send it?",
     subtitle:
-      "Serious investors only. Share how Morgan can reach you. This unlocks videos and downloads on this browser.",
+      "Last step. The films open straight away, and Morgan's team may follow up on WhatsApp if your answers suggest a fit.",
     field: "contact",
   },
 ];

@@ -62,7 +62,7 @@ export default function Services() {
         <div className="flex min-h-0 flex-col">
           <p className="eyebrow">Work With Morgan</p>
           <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted sm:mt-2">
-            Diligently manages a team of trained professionals across multiple continents.
+            Morgan and a trained team support investors across several continents, from first strategy to handover.
           </p>
           <h2 className="display mt-2 max-w-md text-[1.55rem] leading-[1.08] text-ink sm:mt-4 sm:text-5xl">
             Strategy through

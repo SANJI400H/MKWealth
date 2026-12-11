@@ -55,7 +55,7 @@ export const catalogueShelves: CatalogueShelf[] = [
     name: "Secondary",
     href: "/invest/secondary",
     kicker: "Ready homes",
-    summary: "Ready villas in the communities where secondary stock is being worked. Unit and price stay off this page.",
+    summary: "Ready villas in the communities where Morgan is sourcing stock now. Ask for current units and prices.",
   },
 ];
 

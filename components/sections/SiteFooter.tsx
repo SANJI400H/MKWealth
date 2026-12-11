@@ -2,12 +2,25 @@ import Link from "next/link";
 import BrandLogo from "@/components/ui/BrandLogo";
 import SocialIcons from "@/components/ui/SocialIcons";
 import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
+import NewsletterSignup from "@/components/forms/NewsletterSignup";
 import { footerNav } from "@/content/navigation";
 import { siteConfig } from "@/lib/site-config";
 
 export default function SiteFooter() {
   return (
     <footer className="border-t border-line bg-paper py-14 sm:py-16">
+      <div className="mx-auto mb-14 max-w-content px-5 sm:px-8">
+        <div className="flex flex-col gap-6 rounded-3xl border border-ink/10 bg-gradient-to-br from-[#f7f3ef] via-paper to-[#efe6df] px-6 py-8 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-md">
+            <p className="eyebrow">Monthly market report</p>
+            <p className="mt-2 font-display text-2xl font-bold text-ink">The UAE numbers Morgan is watching.</p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              Prices, launches, yields and payment plans across Dubai, Abu Dhabi and Ras Al Khaimah. One email a month.
+            </p>
+          </div>
+          <NewsletterSignup source="footer" className="w-full lg:max-w-lg" />
+        </div>
+      </div>
       <div className="mx-auto flex max-w-content flex-col gap-10 px-5 sm:px-8 lg:flex-row lg:justify-between">
         <div className="max-w-sm">
           <BrandLogo size="footer" />

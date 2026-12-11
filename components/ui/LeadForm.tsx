@@ -1,5 +1,6 @@
 "use client";
 
+import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import { useState, type FormEvent } from "react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import type { LeadSource } from "@/lib/leads";
@@ -49,6 +50,7 @@ export default function LeadForm({
   const [form, setForm] = useState<FormState>(empty);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [marketOptIn, setMarketOptIn] = useState(false);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -79,6 +81,7 @@ export default function LeadForm({
           source,
           intent,
           attribution: getAttribution(),
+          marketingOptIn: marketOptIn,
           leadScoreHint: defaultTierHint(),
           ...extraPayload,
         }),
@@ -148,6 +151,7 @@ export default function LeadForm({
         />
       </label>
 
+      <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
       <button type="submit" disabled={status === "submitting"} className="btn-primary disabled:opacity-60">

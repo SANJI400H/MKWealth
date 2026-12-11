@@ -6,13 +6,13 @@ import RevealOnScroll from "@/components/ui/RevealOnScroll";
 
 /** Public stills only. Playback stays behind the /guide gate. Order matches privateGuides. */
 const guidePreviews = [
-  { id: "guide-01", title: "Introduction to UAE", poster: "/images/guide-previews/guide-01.jpg" },
-  { id: "guide-02", title: "Dubai", poster: "/images/guide-previews/guide-02.jpg" },
-  { id: "guide-03", title: "Abu Dhabi", poster: "/images/guide-previews/guide-03.jpg" },
-  { id: "guide-04", title: "Ras Al Khaimah", poster: "/images/guide-previews/guide-04.jpg" },
-  { id: "guide-08", title: "Gross Vs Net", poster: "/images/guide-previews/guide-08.jpg" },
-  { id: "guide-06", title: "How and why you should Leverage", poster: "/images/guide-previews/guide-06.jpg" },
-  { id: "guide-07", title: "Final One", poster: "/images/guide-previews/guide-07.jpg" },
+  { id: "guide-01", title: "Introduction to the UAE market", poster: "/images/guide-previews/guide-01.jpg" },
+  { id: "guide-02", title: "Investing in Dubai", poster: "/images/guide-previews/guide-02.jpg" },
+  { id: "guide-03", title: "Investing in Abu Dhabi", poster: "/images/guide-previews/guide-03.jpg" },
+  { id: "guide-04", title: "Investing in Ras Al Khaimah", poster: "/images/guide-previews/guide-04.jpg" },
+  { id: "guide-08", title: "Gross vs net yield", poster: "/images/guide-previews/guide-08.jpg" },
+  { id: "guide-06", title: "How and why to use leverage", poster: "/images/guide-previews/guide-06.jpg" },
+  { id: "guide-07", title: "Series wrap-up", poster: "/images/guide-previews/guide-07.jpg" },
 ] as const;
 
 function GuidePreview({ title, poster }: { title: string; poster: string }) {
@@ -47,14 +47,15 @@ export default function VideoGuidesPreview() {
     <section id="video-guides" className="section-pad bg-paper" aria-label="Video Guides">
       <div className="section-inner">
         <RevealOnScroll>
-          <p className="eyebrow">Video Guides</p>
+          <p className="eyebrow">Free investor guide</p>
           <h2 className="section-title">
             Learn before
             <br />
             you book.
           </h2>
           <p className="section-lead">
-            Previews from the private investor series. The films open after you qualify.
+            Seven short films from Morgan on how the UAE market really works: the three emirates, gross versus net
+            yield, and when leverage helps. Free, and unlocked in about a minute.
           </p>
         </RevealOnScroll>
 
@@ -71,8 +72,8 @@ export default function VideoGuidesPreview() {
         </EditorialCarousel>
 
         <RevealOnScroll className="mt-8">
-          <Link href="/guide" className="btn-ghost-dark">
-            Free Guide
+          <Link href="/guide" className="btn-primary">
+            Watch the free guide
           </Link>
         </RevealOnScroll>
       </div>

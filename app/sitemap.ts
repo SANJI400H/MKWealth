@@ -32,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/insights",
     "/insights/gross-vs-net-yield-dubai-property",
     "/insights/how-dubai-off-plan-payment-plans-work",
+    "/market-report",
     "/video-guides",
     "/true-cost",
     "/privacy",

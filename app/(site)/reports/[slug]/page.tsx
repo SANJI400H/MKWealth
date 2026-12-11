@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  title: `${r.title} | Morgan Kaiser`,
  description: r.summary,
  path: `/reports/${r.slug}`,
+ noIndex: true,
  });
 }
 
