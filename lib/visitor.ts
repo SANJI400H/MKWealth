@@ -179,6 +179,9 @@ export function captureTouchFromLocation(): AttributionBundle {
 
   if (!hasCampaignSignal(bundle.first) && hasCampaignSignal(incoming)) {
     bundle = { ...bundle, first: { ...incoming } };
+  } else if (!bundle.first.landing_page) {
+    // Direct first visit: still record where and when it started.
+    bundle = { ...bundle, first: { ...incoming } };
   }
 
   if (hasCampaignSignal(incoming)) {

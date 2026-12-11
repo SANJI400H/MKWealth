@@ -17,7 +17,7 @@ import { videoActs } from "@/content/videos";
 const proof = [
   { label: "RERA", value: "92787" },
   { label: "Huspy", value: "No.1 Broker" },
-  { label: "Client assets", value: "USD 1bn+" },
+  { label: "Client assets", value: "USD 1B+" },
 ];
 
 export default function Hero() {
@@ -33,7 +33,10 @@ export default function Hero() {
 
     noteCinemaStarted("home");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    // Phones: show the headline and buttons at once. Most visitors arrive from social on
+    // mobile and leave before a long intro ends.
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    if (reduce || phone) {
       markCinemaPlayed("home");
       setSettled(true);
       return;
@@ -52,8 +55,15 @@ export default function Hero() {
 
   useEffect(() => {
     if (hasCinemaPlayed("home")) return;
-    const timer = window.setTimeout(() => setSettled(true), 7000);
-    return () => window.clearTimeout(timer);
+    // Larger screens: a short intro at most, and any scroll, tap or key skips it.
+    const timer = window.setTimeout(() => setSettled(true), 3500);
+    const skip = () => setSettled(true);
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    events.forEach((name) => window.addEventListener(name, skip, { once: true, passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, skip));
+    };
   }, []);
 
   useEffect(() => {

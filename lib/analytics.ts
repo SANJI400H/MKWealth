@@ -12,6 +12,7 @@ import {
   getOrCreateVisitorId,
   readAttribution,
   recordPageView,
+  type TouchPoint,
 } from "@/lib/visitor";
 
 export { newEventId } from "@/lib/analytics-ids";
@@ -104,11 +105,19 @@ export type Attribution = {
   latestCampaign?: string;
   landingPage?: string;
   timestamp?: string;
+  /** Referring site on the visit that started the session ("" = direct or unknown). */
+  referrer?: string;
+  /** Ad click IDs (gclid, fbclid, msclkid…) and UTMs for first and latest touch. */
+  first?: TouchPoint;
+  last?: TouchPoint;
+  visitorId?: string;
+  pagesViewed?: number;
 };
 
-/** Legacy shape for form payloads until Phase 2 normalises. */
+/** Everything known about where this visitor came from, sent with each lead. */
 export function getAttribution(): Attribution {
   const bundle = readAttribution();
+  const journey = getJourney();
   return {
     firstSource: bundle.first.utm_source,
     firstMedium: bundle.first.utm_medium,
@@ -118,6 +127,11 @@ export function getAttribution(): Attribution {
     latestCampaign: bundle.last.utm_campaign,
     landingPage: bundle.first.landing_page || bundle.last.landing_page,
     timestamp: bundle.first.timestamp || bundle.last.timestamp,
+    referrer: bundle.first.referrer || bundle.last.referrer || "",
+    first: bundle.first,
+    last: bundle.last,
+    visitorId: getOrCreateVisitorId() || undefined,
+    pagesViewed: journey.pages.length,
   };
 }
 

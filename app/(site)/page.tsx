@@ -31,9 +31,11 @@ export default async function HomePage() {
  <VisionPhilosophy />
  </CinemaController>
  <div className="relative bg-paper">
- <Invest />
+ {/* How the work runs and the free guide come before the property lists:
+     strategy first, property third. */}
  <HowMorganWorks />
  <VideoGuidesPreview />
+ <Invest />
  <Contact />
  </div>
  </main>

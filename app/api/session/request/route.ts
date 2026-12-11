@@ -5,6 +5,7 @@ import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
 import { LEAD_NOT_DELIVERED_ERROR, leadWasDelivered } from "@/lib/leads-delivery";
 import { createSessionActionToken } from "@/lib/session-access";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
+import { sendEmail } from "@/lib/email";
 
 /**
  * Strategy session intake.
@@ -47,51 +48,32 @@ export async function POST(request: Request) {
   const token = email ? await createSessionActionToken({ leadId: result.leadId, email }) : null;
   const reviewUrl = token ? absoluteUrl(`/api/session/grant?t=${encodeURIComponent(token)}`) : "";
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const notify = process.env.LEAD_NOTIFY_EMAIL;
-  const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
+  const notify = process.env.LEAD_NOTIFY_EMAIL?.trim() ?? "";
   let approveEmailed = false;
 
-  if (apiKey && notify && reviewUrl) {
-    try {
-      const sent = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from,
-          to: [notify],
-          subject: `Strategy session pending: ${email || result.payload.email}`,
-          text: [
-            "A prospect requested a 30-minute strategy session and awaits your approval.",
-            "",
-            `Name: ${result.payload.name}`,
-            `Phone: ${result.payload.phone}`,
-            `Email: ${result.payload.email}`,
-            `Owns property: ${result.payload.existingUaeProperty || "—"}`,
-            `Capital: ${result.payload.budgetRange || "—"}`,
-            `Notes: ${result.payload.notes}`,
-            "",
-            "Review (opens the site, where you approve or reject; on approve, paste the Meet link to email the client):",
-            reviewUrl,
-            "",
-            "The link works for this lead only and expires in 14 days.",
-            "",
-            "After Approve: create a Google Calendar event with Meet for their email,",
-            "paste the Meet link on the approval page, and the client is emailed that link.",
-            `Booking schedule: ${siteConfig.bookingUrl}`,
-          ].join("\n"),
-        }),
-      });
-      approveEmailed = sent.ok;
-      if (!sent.ok) {
-        console.error("[lead] resend send failed", sent.status, await sent.text().catch(() => ""));
-      }
-    } catch (error) {
-      console.error("[lead] resend send failed", error);
-    }
+  if (notify && reviewUrl) {
+    approveEmailed = await sendEmail({
+      to: notify,
+      subject: `Strategy session request: ${result.payload.name} (${result.payload.budgetRange || "capital not stated"})`,
+      text: [
+        "A prospect requested a free 30-minute strategy session.",
+        "",
+        `Name: ${result.payload.name}`,
+        `Phone: ${result.payload.phone}`,
+        `Email: ${result.payload.email}`,
+        `Owns property: ${result.payload.existingUaeProperty || "—"}`,
+        `Capital: ${result.payload.budgetRange || "—"}`,
+        `Market report opt-in: ${result.payload.marketingOptIn ? "yes" : "no"}`,
+        "",
+        "They were shown your booking calendar straight away and may already have picked a time.",
+        "",
+        "Review (approve or decline; on approve, paste the Meet link to email the client):",
+        reviewUrl,
+        "",
+        "The link works for this lead only and expires in 14 days.",
+        `Booking schedule: ${siteConfig.bookingUrl}`,
+      ].join("\n"),
+    });
   }
 
   const emailed = result.emailed || approveEmailed;
@@ -106,6 +88,6 @@ export async function POST(request: Request) {
     saved: result.saved,
     leadId: result.leadId,
     message:
-      "Details received. Morgan will review your request and send a calendar invite with Google Meet if approved.",
+      "Details received. Pick a time below, and Morgan will confirm with a Google Meet link.",
   });
 }

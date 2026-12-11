@@ -8,6 +8,8 @@ export const metadata: Metadata = pageMetadata({
  title: "Market Reports | Morgan Kaiser",
  description: "Working market briefs for UAE property investors, provisional until Morgan-verified data is added.",
  path: "/reports",
+ // Nothing published yet: keep it out of search until real content lands.
+ noIndex: true,
 });
 
 export default function ReportsIndexPage() {

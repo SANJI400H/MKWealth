@@ -75,6 +75,7 @@ export const primaryNav: NavGroup[] = [
  { label: "Calculators", href: "/tools#calculators", description: "True yield, costs, mortgage, plans" },
  { label: "Investor Guide", href: "/tools#investor-guide", description: "Private library. Qualify for access" },
  { label: "True Cost worksheet", href: "/tools#true-cost", description: "Buying costs before you reserve" },
+ { label: "Market report", href: "/market-report", description: "Monthly UAE numbers, free by email" },
  ],
  },
  ],
@@ -130,6 +131,7 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
  { label: "Calculators", href: "/tools#calculators" },
  { label: "Investor Guide", href: "/tools#investor-guide" },
  { label: "True Cost worksheet", href: "/tools#true-cost" },
+ { label: "Market report", href: "/market-report" },
  ],
  },
  {

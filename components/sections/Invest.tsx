@@ -60,7 +60,7 @@ export default function Invest() {
             to buy.
           </h2>
           <p className="section-lead">
-            Offplan, offplan resale, commercial, and ready homes. The community sits on the project, not in the menu.
+            Offplan, offplan resale, commercial and ready homes. Each route suits a different budget, timeline and risk.
           </p>
         </RevealOnScroll>
 

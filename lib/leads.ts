@@ -7,8 +7,19 @@ import { appendLeadToSheet } from "@/lib/lead-sheet";
 import { sendMetaCapiEvent } from "@/lib/meta-capi";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { newEventId } from "@/lib/analytics-ids";
+import { sendEmail } from "@/lib/email";
+import { looksLikeTestEmail, startSubscription } from "@/lib/newsletter";
 
-const PHONE_PATTERN = /^\+?[1-9]\d{7,14}$/;
+/** International format only: a "+" and the country code, so every number can be dialled. */
+const PHONE_PATTERN = /^\+[1-9]\d{7,14}$/;
+const PHONE_ERROR = "Enter your phone number with the country code, e.g. +971 50 123 4567.";
+
+/** "00971 50…" and "+971 (50) …" both become "+97150…". */
+export function normalizePhone(value: unknown): string {
+  const raw = typeof value === "string" ? value.trim() : "";
+  const compact = raw.replace(/[\s().-]/g, "");
+  return compact.startsWith("00") ? `+${compact.slice(2)}` : compact;
+}
 // Letters, digits and the usual local-part symbols only: no quotes, angle brackets or spaces,
 // so an address can never carry markup into an email or an admin page.
 const EMAIL_PATTERN = /^[A-Za-z0-9.!#$%&*+/=?^_`{}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
@@ -55,6 +66,8 @@ export type LeadInput = {
   calculatorSnapshot?: unknown;
   attribution?: unknown;
   leadScoreHint?: unknown;
+  /** Ticked "email me the monthly market report" on the form. */
+  marketingOptIn?: unknown;
 };
 
 export type LeadPayload = {
@@ -80,6 +93,7 @@ export type LeadPayload = {
   calculatorSnapshot: string;
   attribution: string;
   leadScoreHint: string;
+  marketingOptIn: boolean;
   submittedAt: string;
 };
 
@@ -146,7 +160,7 @@ export function parseLead(body: LeadInput):
   | { ok: true; payload: LeadPayload }
   | { ok: false; error: string; status: number } {
   const name = asTrimmedString(body.name);
-  const phone = asTrimmedString(body.phone).replace(/[\s()-]/g, "");
+  const phone = normalizePhone(body.phone);
   const email = asTrimmedString(body.email);
   const source = asTrimmedString(body.source) || "guide";
   const intent = asTrimmedString(body.intent);
@@ -156,19 +170,8 @@ export function parseLead(body: LeadInput):
   if (!name || name.length < 2) {
     return { ok: false, error: "Enter your full name.", status: 400 };
   }
-  if (!allowEmptyPhone && !PHONE_PATTERN.test(phone)) {
-    return {
-      ok: false,
-      error: "Enter a valid phone number with country code (e.g. +971…).",
-      status: 400,
-    };
-  }
-  if (phone && !PHONE_PATTERN.test(phone)) {
-    return {
-      ok: false,
-      error: "Enter a valid phone number with country code (e.g. +971…).",
-      status: 400,
-    };
+  if ((!allowEmptyPhone || phone) && !PHONE_PATTERN.test(phone)) {
+    return { ok: false, error: PHONE_ERROR, status: 400 };
   }
   if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
     return { ok: false, error: "Enter a valid email address.", status: 400 };
@@ -199,6 +202,7 @@ export function parseLead(body: LeadInput):
       calculatorSnapshot: asJsonString(body.calculatorSnapshot),
       attribution: asJsonString(body.attribution),
       leadScoreHint,
+      marketingOptIn: body.marketingOptIn === true || body.marketingOptIn === "true",
       submittedAt: new Date().toISOString(),
     },
   };
@@ -239,6 +243,8 @@ async function saveLeadToDatabase(
     lead_score_hint: payload.leadScoreHint || null,
     status: deriveStatus(payload),
     submitted_at: payload.submittedAt,
+    marketing_opt_in: payload.marketingOptIn,
+    is_test: looksLikeTestEmail(payload.email, payload.name),
   };
 
   const { data, error } = await supabase.from("website_leads").insert(row).select("id").single();
@@ -250,50 +256,21 @@ async function saveLeadToDatabase(
 }
 
 async function notifyByEmail(payload: LeadPayload) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.LEAD_NOTIFY_EMAIL;
-  const from = process.env.LEAD_FROM_EMAIL ?? "Morgan Kaiser <onboarding@resend.dev>";
-
-  if (!apiKey || !to) {
-    console.error("[lead] resend send failed", "RESEND_API_KEY or LEAD_NOTIFY_EMAIL is missing");
+  const to = process.env.LEAD_NOTIFY_EMAIL?.trim() ?? "";
+  if (!to || /\.invalid$|@example\./i.test(to)) {
+    console.error("[lead] alert not sent: LEAD_NOTIFY_EMAIL is not set to a real address");
     return false;
   }
-
-  try {
-    const tier = deriveLeadTier(payload);
-    const subject = `New lead · Tier ${tier} (${payload.source}${payload.intent ? ` · ${payload.intent}` : ""})`;
-    const lines = [
-      `Lead tier: ${tier}`,
-      ...Object.entries(payload)
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${k}: ${v}`),
-    ];
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject,
-        text: lines.join("\n"),
-      }),
-    });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("[lead] resend send failed", response.status, detail);
-      return false;
-    }
-
-    return true;
-  } catch (error) {
-    console.error("[lead] resend send failed", error);
-    return false;
-  }
+  const tier = deriveLeadTier(payload);
+  const test = looksLikeTestEmail(payload.email, payload.name) ? "[TEST] " : "";
+  const subject = `${test}New lead · Tier ${tier} (${payload.source}${payload.intent ? ` · ${payload.intent}` : ""})`;
+  const lines = [
+    `Lead tier: ${tier}`,
+    ...Object.entries(payload)
+      .filter(([, v]) => v !== "" && v !== false)
+      .map(([k, v]) => `${k}: ${v}`),
+  ];
+  return sendEmail({ to, subject, text: lines.join("\n") });
 }
 
 export type SubmitLeadOptions = {
@@ -308,6 +285,18 @@ export async function submitLead(body: LeadInput, options: SubmitLeadOptions = {
   const saved = await saveLeadToDatabase(parsed.payload);
   const emailed = await notifyByEmail(parsed.payload);
   const sheeted = await appendLeadToSheet(parsed.payload, saved.ok ? saved.id : "");
+
+  // Ticked the market-report box: start the double opt-in (confirm email) for that address.
+  if (parsed.payload.marketingOptIn) {
+    await startSubscription({
+      email: parsed.payload.email,
+      name: parsed.payload.name,
+      phone: parsed.payload.phone,
+      source: `lead:${parsed.payload.source}`,
+      leadId: saved.ok ? saved.id : null,
+      attribution: parsed.payload.attribution,
+    }).catch((error) => console.error("[lead] newsletter opt-in failed", error));
+  }
 
   // Meta CAPI Lead (non-blocking). Client should send the same event_id when available (Phase 2 forms).
   const eventId =

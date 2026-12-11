@@ -9,6 +9,8 @@ export const metadata: Metadata = pageMetadata({
  title: "Case Studies | Morgan Kaiser",
  description: "Verified client case studies from Morgan Kaiser, published only when genuine and approved.",
  path: "/case-studies",
+ // Nothing published yet: keep it out of search until real content lands.
+ noIndex: true,
 });
 
 export default function CaseStudiesIndexPage() {
