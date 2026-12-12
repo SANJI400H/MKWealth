@@ -1,6 +1,7 @@
 /**
  * Public Invest catalogue. Four purchase-type shelves.
- * Fields are taken from the 10 November 2026 stock list.
+ * Fields are taken from the 10 November 2026 stock list, checked against developer and
+ * press sources on 12 December 2026 (launch prices, handovers, payment plans).
  * Empty cells are omitted. Off-market asking prices are not published.
  */
 
@@ -67,21 +68,21 @@ export const catalogueProjects: CatalogueProject[] = [
     slug: "infinity-ramhan-island",
     name: "Infinity, Ramhan Island",
     shelf: "offplan",
-    product: "Beachfront villas, 4–7 bed",
+    product: "Beachfront villas, 3–7 bed",
     facts: [
       { label: "Developer", value: "Eagle Hills" },
       abuDhabi,
       { label: "Location", value: "Ramhan outer island", href: "/areas/ramhan-island" },
-      { label: "Product", value: "Beachfront villas, 4–7 bed, own pool and beach" },
-      { label: "Status", value: "New / launched" },
-      { label: "Price from", value: "AED 16,500,000" },
+      { label: "Product", value: "Beachfront villas, 3–7 bed, own pool and beach" },
+      { label: "Status", value: "Launched" },
+      { label: "Price from", value: "AED 13,500,000 (3-bed, launch price)" },
       {
-        label: "Price range",
+        label: "Available now",
         value:
-          "AED 16.5m–49m. Spark 5-bed and Vintage 6-bed from 16.5m (to 18m). Glam 4-bed 23m. Bliss 7-bed 25m (to 28m). Sky 7-bed 46m (to 49m).",
+          "From AED 16.5m on the November 2026 stock list: Spark 5-bed and Vintage 6-bed from 16.5m (to 18m), Glam 4-bed 23m, Bliss 7-bed 25m (to 28m), Sky 7-bed 46m (to 49m). Ask for the current release.",
       },
-      { label: "Payment plan", value: "50 / 50: 10% on booking, the rest of the first 50% in construction instalments, 50% on handover. Confirm the schedule in the SPA." },
-      { label: "Handover", value: "December 2029" },
+      { label: "Payment plan", value: "10 / 40 / 50: 10% on booking, 40% during construction, 50% on handover." },
+      { label: "Handover", value: "December 2029 (developer estimate)" },
       { label: "Note", value: "Open-sea side of Ramhan." },
     ],
   },
@@ -146,8 +147,8 @@ export const catalogueProjects: CatalogueProject[] = [
       },
       { label: "Status", value: "Launched / available now" },
       { label: "Scale", value: "253 residences. About 186 m tall." },
-      { label: "Price from", value: "AED 5,150,000" },
-      { label: "Price range", value: "Up to AED 17.2m for a 3-bed. 4-bed and penthouses on request." },
+      { label: "Price from", value: "AED 4,700,000 (1-bed; up to about 5.15m by floor and view)" },
+      { label: "Price range", value: "Up to AED 17.2m for a 3-bed. 4–5 bed and penthouses on request." },
       { label: "Payment plan", value: "10 / 40 / 50: 10% on booking, 40% during construction, 50% on handover. Confirm in the SPA." },
       { label: "Handover", value: "Q4 2030 (estimated)" },
       { label: "Note", value: "Waterfront tower. Architect: Killa Design. Managed by Jumeirah." },
@@ -189,13 +190,14 @@ export const catalogueProjects: CatalogueProject[] = [
       },
       { label: "Status", value: "Launched" },
       { label: "Scale", value: "564 villas and townhouses, plus 5 buildings. 900,000 sq ft of lagoons." },
-      { label: "Price from", value: "AED 2,070,000" },
+      { label: "Price from", value: "AED 4,500,000 (4-bed villa, launch price)" },
       {
         label: "Price range",
-        value: "Villas about AED 1,757–1,859 per sq ft built. Terraces AED 1,802–2,005 per sq ft.",
+        value:
+          "4-bed villas from about AED 4.5m–5.2m. 5-bed villas from about AED 12m. Villas about AED 1,757–1,859 per sq ft built. Terraces apartment prices on request.",
       },
-      { label: "Payment plan", value: "Terraces 25 / 75. Villas 40 / 60." },
-      { label: "Handover", value: "2029, by phase. Card date Q2 2029." },
+      { label: "Payment plan", value: "Villas 40 / 60: 40% during construction (10% on SPA), 60% on completion. Terraces plan on request." },
+      { label: "Handover", value: "Q4 2029, by phase (developer estimate)" },
       { label: "Note", value: "Sales opened 1 April 2026. Ask for the current release: some villa types have sold out. Service charges are estimates until the developer confirms them." },
     ],
   },
