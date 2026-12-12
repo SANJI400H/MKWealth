@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkTurnstile } from "@/lib/turnstile";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { readJsonBody, readFormBody } from "@/lib/http";
 import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
@@ -21,8 +21,9 @@ export async function POST(request: Request) {
   const read = await readJsonBody(request);
   if (!read.ok) return read.response;
   const body: unknown = read.body;
-  const bot = await checkTurnstile((body as Record<string, unknown>).turnstileToken, clientIp(request.headers));
-  if (bot) return bot;
+  // Never turn a real enquiry away: a failed bot check only tags the lead.
+  const unverified =
+    (await verifyTurnstile((body as Record<string, unknown>).turnstileToken, clientIp(request.headers))) === "failed";
 
   const input = (body ?? {}) as Record<string, unknown>;
   const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
@@ -39,7 +40,8 @@ export async function POST(request: Request) {
       typeof input.notes === "string" && input.notes.replace(/\b\w+_status=\S+/gi, "").trim()
         ? `${input.notes.replace(/\b\w+_status=\S+/gi, "").trim()} | session_status=pending_manual`
         : "session_status=pending_manual",
-  }, { marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")) });
+  }, { marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")),
+    unverified });
 
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
   if (notify && reviewUrl) {
     approveEmailed = await sendEmail({
       to: notify,
-      subject: `Strategy session request: ${result.payload.name} (${result.payload.budgetRange || "capital not stated"})`,
+      subject: `${unverified ? "[UNVERIFIED] " : ""}Strategy session request: ${result.payload.name} (${result.payload.budgetRange || "capital not stated"})`,
       text: [
         "A prospect requested a free 30-minute strategy session.",
         "",

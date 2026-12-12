@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkTurnstile } from "@/lib/turnstile";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { readJsonBody, readFormBody } from "@/lib/http";
 import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
@@ -20,8 +20,9 @@ export async function POST(request: Request) {
   const read = await readJsonBody(request);
   if (!read.ok) return read.response;
   const body: unknown = read.body;
-  const bot = await checkTurnstile((body as Record<string, unknown>).turnstileToken, clientIp(request.headers));
-  if (bot) return bot;
+  // Never turn a real enquiry away: a failed bot check only tags the lead.
+  const unverified =
+    (await verifyTurnstile((body as Record<string, unknown>).turnstileToken, clientIp(request.headers))) === "failed";
 
   const input = { ...((body ?? {}) as Record<string, unknown>) };
   // Visitors can't promote their own lead: only the hints the site's own forms use are kept,
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
 
   const result = await submitLead(input, {
     marketingConsent: marketingConsentFromCookieHeader(request.headers.get("cookie")),
+    unverified,
   });
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });

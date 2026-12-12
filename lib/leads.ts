@@ -280,7 +280,9 @@ async function notifyByEmail(payload: LeadPayload) {
     return false;
   }
   const tier = deriveLeadTier(payload);
-  const test = looksLikeTestEmail(payload.email, payload.name) ? "[TEST] " : "";
+  const test =
+    (looksLikeTestEmail(payload.email, payload.name) ? "[TEST] " : "") +
+    (payload.notes.includes("bot_check=failed") ? "[UNVERIFIED] " : "");
   // Visitor-typed text in a subject: no links, kept short.
   const intent = payload.intent.replace(/https?:\/\/\S+|www\.\S+/gi, "").slice(0, 60).trim();
   const subject = `${test}New lead · Tier ${tier} (${payload.source}${intent ? ` · ${intent}` : ""})`;
@@ -294,6 +296,8 @@ async function notifyByEmail(payload: LeadPayload) {
 }
 
 export type SubmitLeadOptions = {
+  /** The bot check failed (or the browser blocked it). The lead is kept but tagged, and sends no marketing emails. */
+  unverified?: boolean;
   /** The visitor opted in to marketing cookies. Without it, nothing is sent to Meta. */
   marketingConsent?: boolean;
 };
@@ -301,6 +305,10 @@ export type SubmitLeadOptions = {
 export async function submitLead(body: LeadInput, options: SubmitLeadOptions = {}) {
   const parsed = parseLead(body);
   if (!parsed.ok) return parsed;
+  if (options.unverified) {
+    parsed.payload.notes = parsed.payload.notes ? `${parsed.payload.notes} | bot_check=failed` : "bot_check=failed";
+    parsed.payload.marketingOptIn = false;
+  }
 
   const saved = await saveLeadToDatabase(parsed.payload);
   const emailed = await notifyByEmail(parsed.payload);
@@ -322,7 +330,7 @@ export async function submitLead(body: LeadInput, options: SubmitLeadOptions = {
   const clientEventId = (body as { event_id?: unknown }).event_id;
   const eventId =
     typeof clientEventId === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(clientEventId) ? clientEventId : newEventId();
-  if (options.marketingConsent) {
+  if (options.marketingConsent && !options.unverified) {
     void sendMetaCapiEvent({
       eventName: "Lead",
       eventId,
