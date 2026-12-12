@@ -167,8 +167,8 @@ export default function StrategySessionForm() {
 
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
 
+      {turnstile.widget}
       <div className="mt-2 flex w-full justify-center">
-        {turnstile.widget}
         <button
           type="submit"
           disabled={status === "submitting"}

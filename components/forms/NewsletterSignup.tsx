@@ -116,11 +116,11 @@ export default function NewsletterSignup({ source, tone = "light", showName = fa
           value={company}
           onChange={(e) => setCompany(e.target.value)}
         />
-        {turnstile.widget}
         <button type="submit" className="btn-primary shrink-0 justify-center" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Get the report"}
         </button>
       </div>
+      {turnstile.widget ? <div className="mt-3">{turnstile.widget}</div> : null}
       {error ? <p className="mt-2 text-sm text-maroon">{error}</p> : null}
       <p className={`mt-2 text-xs leading-relaxed ${muted}`}>
         Monthly. Free. Unsubscribe any time. See our{" "}

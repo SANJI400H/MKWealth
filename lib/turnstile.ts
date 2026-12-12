@@ -5,7 +5,7 @@
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-export const TURNSTILE_ERROR = "Please wait a moment for the security check, then try again.";
+export const TURNSTILE_ERROR = "Please tick \"Verify you are human\" above the button, then submit again.";
 
 export function turnstileEnabled(): boolean {
   return Boolean(process.env.TURNSTILE_SECRET_KEY?.trim());
