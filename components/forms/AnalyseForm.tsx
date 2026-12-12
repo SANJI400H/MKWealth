@@ -1,6 +1,7 @@
 "use client";
 
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import PhoneInput from "@/components/forms/PhoneInput";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
@@ -46,6 +47,7 @@ export default function AnalyseForm() {
   const [error, setError] = useState<string | null>(null);
   const [marketOptIn, setMarketOptIn] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  const turnstile = useTurnstile();
 
   const calculatorSnapshot = useMemo(() => {
     const snap: Record<string, string> = {};
@@ -77,10 +79,12 @@ export default function AnalyseForm() {
     setError(null);
 
     try {
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          turnstileToken,
           ...form,
           source: "analyse",
           intent: form.marketType || "investment-analysis",
@@ -90,6 +94,7 @@ export default function AnalyseForm() {
           leadScoreHint: "high",
         }),
       });
+      turnstile.reset();
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -235,6 +240,7 @@ export default function AnalyseForm() {
       <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
+      {turnstile.widget}
       <button type="submit" disabled={status === "submitting"} className="btn-primary disabled:opacity-60">
         {status === "submitting" ? "Sending…" : siteConfig.cta.analyseSubmit}
       </button>

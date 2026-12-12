@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { checkTurnstile } from "@/lib/turnstile";
 import { readJsonBody, readFormBody } from "@/lib/http";
-import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
+import { RATE_LIMITS, clientIp, rateLimited } from "@/lib/rate-limit";
 import { startSubscription } from "@/lib/newsletter";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,9 @@ export async function POST(request: Request) {
   if (typeof body.company === "string" && body.company.trim()) {
     return NextResponse.json({ ok: true, status: "pending" });
   }
+
+  const bot = await checkTurnstile(body.turnstileToken, clientIp(request.headers));
+  if (bot) return bot;
 
   const source = typeof body.source === "string" && SOURCES.has(body.source) ? body.source : "footer";
   const result = await startSubscription({

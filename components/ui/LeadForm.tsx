@@ -1,6 +1,7 @@
 "use client";
 
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import PhoneInput from "@/components/forms/PhoneInput";
 import { useState, type FormEvent } from "react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
@@ -52,6 +53,7 @@ export default function LeadForm({
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [marketOptIn, setMarketOptIn] = useState(false);
+  const turnstile = useTurnstile();
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -71,11 +73,13 @@ export default function LeadForm({
     setError(null);
 
     try {
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
+          turnstileToken,
           name: form.name,
           email: form.email,
           phone: requirePhone ? form.phone : "",
@@ -87,6 +91,7 @@ export default function LeadForm({
           ...extraPayload,
         }),
       });
+      turnstile.reset();
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -150,6 +155,7 @@ export default function LeadForm({
       <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
+      {turnstile.widget}
       <button type="submit" disabled={status === "submitting"} className="btn-primary disabled:opacity-60">
         {status === "submitting" ? submittingLabel : submitLabel}
       </button>

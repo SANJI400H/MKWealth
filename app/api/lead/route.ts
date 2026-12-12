@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { checkTurnstile } from "@/lib/turnstile";
 import { readJsonBody, readFormBody } from "@/lib/http";
 import { marketingConsentFromCookieHeader } from "@/lib/consent";
 import { submitLead } from "@/lib/leads";
-import { RATE_LIMITS, rateLimited } from "@/lib/rate-limit";
+import { RATE_LIMITS, clientIp, rateLimited } from "@/lib/rate-limit";
 import { LEAD_NOT_DELIVERED_ERROR, leadWasDelivered } from "@/lib/leads-delivery";
 import {
   cookieShouldBeSecure,
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
   const read = await readJsonBody(request);
   if (!read.ok) return read.response;
   const body: unknown = read.body;
+  const bot = await checkTurnstile((body as Record<string, unknown>).turnstileToken, clientIp(request.headers));
+  if (bot) return bot;
 
   const input = { ...((body ?? {}) as Record<string, unknown>) };
   // Visitors can't promote their own lead: only the hints the site's own forms use are kept,
