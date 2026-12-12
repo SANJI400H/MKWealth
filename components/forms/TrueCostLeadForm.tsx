@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import PhoneInput from "@/components/forms/PhoneInput";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [marketOptIn, setMarketOptIn] = useState(false);
+  const turnstile = useTurnstile();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,10 +46,12 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
     setError(null);
 
     try {
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          turnstileToken,
           name,
           email,
           phone,
@@ -59,6 +63,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
           marketingOptIn: marketOptIn,
         }),
       });
+      turnstile.reset();
 
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -116,6 +121,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
       </div>
       <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
+      {turnstile.widget}
       <button type="submit" disabled={status === "submitting"} className="btn-primary w-full justify-center">
         {status === "submitting" ? "Unlocking…" : "Unlock the True Cost worksheet"}
       </button>

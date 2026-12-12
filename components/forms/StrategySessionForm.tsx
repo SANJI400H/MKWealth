@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import BookingSchedule from "@/components/booking/BookingSchedule";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
@@ -31,6 +32,7 @@ export default function StrategySessionForm() {
   const [capital, setCapital] = useState("");
   const [marketOptIn, setMarketOptIn] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const turnstile = useTurnstile();
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState(
     "Pick a time below. Morgan confirms every session personally and sends the Google Meet link.",
@@ -42,10 +44,12 @@ export default function StrategySessionForm() {
     setError(null);
 
     try {
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/session/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          turnstileToken,
           name,
           email,
           phone,
@@ -58,6 +62,7 @@ export default function StrategySessionForm() {
           marketingOptIn: marketOptIn,
         }),
       });
+      turnstile.reset();
 
       const data = await response.json().catch(() => ({}));
 
@@ -163,6 +168,7 @@ export default function StrategySessionForm() {
       {error ? <p className="text-sm text-maroon">{error}</p> : null}
 
       <div className="mt-2 flex w-full justify-center">
+        {turnstile.widget}
         <button
           type="submit"
           disabled={status === "submitting"}

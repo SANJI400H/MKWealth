@@ -33,7 +33,7 @@ export const morganProfile = {
  */
  personalPortfolioNote:
  "Morgan owns multiple properties in the UAE and across different continents.",
- aumNote: "Nine-figure active assets under management across the UAE (as stated for public framing).",
+ aumNote: "USD 1B+ in client assets across the UAE (the figure shown on the homepage).",
  earningsNote: "Seven-figure annual earner (as stated for public framing).",
  /** Prefer not to publish raw brokerage transaction volume */
  transactionVolume: null as string | null,

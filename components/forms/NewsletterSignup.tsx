@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import { trackEvent } from "@/lib/analytics";
 import { readAttribution, getOrCreateVisitorId } from "@/lib/visitor";
 
@@ -20,6 +21,7 @@ export default function NewsletterSignup({ source, tone = "light", showName = fa
   const [company, setCompany] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  const turnstile = useTurnstile();
 
   const dark = tone === "dark";
   const field = dark
@@ -32,10 +34,12 @@ export default function NewsletterSignup({ source, tone = "light", showName = fa
     setState("sending");
     setError("");
     try {
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/newsletter/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          turnstileToken,
           email,
           name: showName ? name : undefined,
           company,
@@ -44,6 +48,7 @@ export default function NewsletterSignup({ source, tone = "light", showName = fa
           attribution: readAttribution(),
         }),
       });
+      turnstile.reset();
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
         setError(data.error || "Something went wrong. Try again.");
@@ -111,6 +116,7 @@ export default function NewsletterSignup({ source, tone = "light", showName = fa
           value={company}
           onChange={(e) => setCompany(e.target.value)}
         />
+        {turnstile.widget}
         <button type="submit" className="btn-primary shrink-0 justify-center" disabled={state === "sending"}>
           {state === "sending" ? "Sending…" : "Get the report"}
         </button>

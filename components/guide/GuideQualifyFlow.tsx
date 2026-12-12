@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useTurnstile } from "@/components/forms/useTurnstile";
 import { ArrowRight, Check, ChevronLeft, Lock } from "lucide-react";
 import { getAttribution, trackEvent } from "@/lib/analytics";
 import { guideQualifySteps } from "@/content/guide-qualify";
@@ -32,6 +33,7 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [marketOptIn, setMarketOptIn] = useState(false);
+  const turnstile = useTurnstile();
 
   const total = guideQualifySteps.length;
   const step = guideQualifySteps[stepIndex]!;
@@ -75,11 +77,13 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
     setLoading(true);
     try {
       const notes = [`budget=${answers.budgetRange}`, `timeline=${answers.timeline}`].join(" | ");
+      const turnstileToken = await turnstile.getToken();
       const response = await fetch("/api/guide/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
+          turnstileToken,
           name: answers.name,
           phone: answers.phone,
           email: answers.email,
@@ -91,6 +95,7 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
           marketingOptIn: marketOptIn,
         }),
       });
+      turnstile.reset();
       const data = (await response.json().catch(() => ({}))) as { error?: string; status?: string };
       if (!response.ok) {
         setError(data.error || "Something went wrong. Try again.");
@@ -217,6 +222,7 @@ export default function GuideQualifyFlow({ onApproved, className }: Props) {
               {error}
             </p>
           ) : null}
+          {turnstile.widget}
           <button type="submit" className="btn-primary w-full justify-center gap-2 !py-3.5 text-[15px]" disabled={loading}>
             {loading ? "Unlocking…" : "Unlock the free guide"}
             {loading ? null : <ArrowRight size={16} strokeWidth={2} aria-hidden />}
