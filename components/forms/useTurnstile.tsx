@@ -47,6 +47,9 @@ export function useTurnstile() {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const widgetId = useRef<string | null>(null);
   const token = useRef("");
+  // Set when the check errors or can't run in this browser (privacy shields, old browsers):
+  // submit straight away instead of waiting, and let the server tag the lead.
+  const failed = useRef(false);
 
   useEffect(() => {
     if (!SITE_KEY || !container) return;
@@ -60,17 +63,23 @@ export function useTurnstile() {
           "refresh-expired": "auto",
           callback: (value: string) => {
             token.current = value;
+            failed.current = false;
           },
           "expired-callback": () => {
             token.current = "";
           },
           "error-callback": () => {
             token.current = "";
+            failed.current = true;
+            return true; // handled: don't let the widget retry forever
+          },
+          "unsupported-callback": () => {
+            failed.current = true;
           },
         });
       })
       .catch(() => {
-        /* Script blocked: the server will ask the visitor to try again. */
+        failed.current = true;
       });
     return () => {
       cancelled = true;
@@ -83,7 +92,7 @@ export function useTurnstile() {
   /** Waits briefly for the check to finish; returns "" when Turnstile is off or still pending. */
   const getToken = useCallback(async (): Promise<string> => {
     if (!SITE_KEY) return "";
-    for (let waited = 0; !token.current && waited < 8000; waited += 200) {
+    for (let waited = 0; !token.current && !failed.current && waited < 4000; waited += 200) {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
     return token.current;
@@ -91,6 +100,7 @@ export function useTurnstile() {
 
   const reset = useCallback(() => {
     token.current = "";
+    failed.current = false;
     if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
   }, []);
 
