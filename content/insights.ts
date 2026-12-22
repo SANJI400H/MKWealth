@@ -335,7 +335,7 @@ export const insights: InsightArticle[] = [
  ],
  relatedCalculatorSlug: "true-yield",
  showDisclaimer: true,
- status: "draft",
+ status: "published",
  },
 ];
 
