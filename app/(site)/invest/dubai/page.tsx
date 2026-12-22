@@ -44,6 +44,7 @@ const faqItems = [
 
 export default function DubaiInvestPage() {
  const latest = getPublishedInsights()
+ .filter((article) => !article.tags.includes("abu-dhabi"))
  .slice(0, 3)
  .map((article) => ({
  slug: article.slug,

@@ -55,7 +55,7 @@ function DesktopMega({
     >
       <button
         type="button"
-        className={`inline-flex items-center gap-1 px-3 py-2 text-[12px] font-medium tracking-[-0.01em] transition-colors ${
+        className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-2 text-[12px] xl:px-3 font-medium tracking-[-0.01em] transition-colors ${
           active || open ? activeTone : linkTone
         }`}
         aria-expanded={open}
@@ -338,7 +338,7 @@ export default function SiteNav() {
             aria-label="In partnership with Huspy"
             className="flex items-center gap-2 text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-ink-muted hover:text-maroon sm:text-[11px] sm:tracking-[0.12em]"
           >
-            <span className="hidden sm:inline">In partnership with</span>
+            <span className="hidden whitespace-nowrap sm:inline lg:hidden xl:inline">In partnership with</span>
             <img
               src="/images/logos/huspy.svg"
               alt=""
@@ -354,10 +354,10 @@ export default function SiteNav() {
         </nav>
 
         <div className="hidden items-center gap-4 lg:flex">
-          <a href={siteConfig.clientPortalUrl} className="text-[11px] font-medium text-ink-muted hover:text-ink">
+          <a href={siteConfig.clientPortalUrl} className="whitespace-nowrap text-[11px] font-medium text-ink-muted hover:text-ink">
             Client login
           </a>
-          <BookMeetingLink href="/strategy-session" className="btn-primary btn-sm">
+          <BookMeetingLink href="/strategy-session" className="btn-primary btn-sm whitespace-nowrap">
             Book Your Free Session
           </BookMeetingLink>
         </div>

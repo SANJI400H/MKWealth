@@ -145,10 +145,11 @@ export function articleSchema(article: InsightArticle) {
   if (article.youtubeId) {
     data.video = {
       "@type": "VideoObject",
-      name: article.title,
+      name: article.youtubeTitle ?? article.title,
       description: article.excerpt,
+      thumbnailUrl: `https://i.ytimg.com/vi/${article.youtubeId}/hqdefault.jpg`,
       embedUrl: `https://www.youtube.com/embed/${article.youtubeId}`,
-      uploadDate: article.publishedAt,
+      uploadDate: article.youtubeUploadedAt ?? article.publishedAt,
     };
   }
 

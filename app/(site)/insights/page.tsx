@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import {
+ formatInsightDate,
  insightCategories,
  getPublishedInsights,
  getInsightsByCategory,
@@ -94,10 +96,22 @@ export default async function InsightsHubPage({
  .
  </p>
  ) : (
- <ul className="mt-6 space-y-6">
+ <ul className="mt-6 space-y-10">
  {articles.map((article) => (
  <li key={article.slug}>
- <Link href={`/insights/${article.slug}`} className="group block">
+ <Link href={`/insights/${article.slug}`} className="group flex flex-col gap-4 sm:flex-row sm:gap-6">
+ {article.heroImage ? (
+ <span className="relative block aspect-[3/2] w-full shrink-0 overflow-hidden rounded-sm bg-ink/5 sm:w-56 sm:self-start">
+ <Image
+ src={article.heroImage}
+ alt=""
+ fill
+ sizes="(min-width: 640px) 14rem, 100vw"
+ className="object-cover object-[50%_30%]"
+ />
+ </span>
+ ) : null}
+ <div>
  <p className="eyebrow">
  {insightCategories.find((c) => c.id === article.category)?.label}
  </p>
@@ -105,6 +119,8 @@ export default async function InsightsHubPage({
  {article.title}
  </h3>
  <p className="mt-2 text-sm leading-relaxed text-ink-muted sm:text-base">{article.excerpt}</p>
+ <p className="mt-2 text-xs text-ink-muted">{formatInsightDate(article.publishedAt)}</p>
+ </div>
  </Link>
  </li>
  ))}
