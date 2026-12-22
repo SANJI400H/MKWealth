@@ -1,8 +1,8 @@
 import { siteConfig } from "@/lib/site-config";
 
 /**
- * Global IA. Morgan · Invest · Tools · Work With Morgan · Portal
- * Soft launch: Intelligence hubs stay in codebase but are not advertised.
+ * Global IA. Morgan · Invest · Insights · Tools · Work With Morgan · Portal
+ * Insights holds the articles and video guides. Other intelligence hubs are still not advertised.
  * Investor Guide: unlock via qualification questions (dataroom-style) → cookie.
  * Calculators: soft gate (Name / WhatsApp / email).
  * Portal / Private Desk: current investors → hosted dashboard.
@@ -59,6 +59,20 @@ export const primaryNav: NavGroup[] = [
  { label: "Offplan resale", href: "/invest#offplan-resale", description: "Part-paid homes in unfinished communities" },
  { label: "Commercial", href: "/invest#commercial", description: "Office launches and office resales" },
  { label: "Secondary", href: "/invest#secondary", description: "Ready homes in named communities" },
+ ],
+ },
+ ],
+ },
+ {
+ id: "insights",
+ label: "Insights",
+ href: "/insights",
+ columns: [
+ {
+ title: "Insights",
+ links: [
+ { label: "Articles", href: "/insights", description: "How to read yields, plans and markets" },
+ { label: "Video guides", href: "/video-guides", description: "Short lessons from Morgan" },
  ],
  },
  ],
@@ -132,6 +146,13 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
  { label: "Investor Guide", href: "/tools#investor-guide" },
  { label: "True Cost worksheet", href: "/tools#true-cost" },
  { label: "Market report", href: "/market-report" },
+ ],
+ },
+ {
+ title: "Insights",
+ links: [
+ { label: "Articles", href: "/insights" },
+ { label: "Video guides", href: "/video-guides" },
  ],
  },
  {

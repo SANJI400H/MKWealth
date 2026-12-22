@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ArticleVideo from "@/components/insights/ArticleVideo";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import {
+ formatInsightDate,
  getInsightBySlug,
  getPublishedInsights,
  getRelatedInsights,
@@ -32,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  title: `${article.title} | Morgan Kaiser`,
  description: article.excerpt,
  path: `/insights/${article.slug}`,
+ ogImage: article.heroImage,
  });
 }
 
@@ -54,7 +58,9 @@ function Block({ block }: { block: InsightBlock }) {
  return (
  <div className="mt-6 overflow-x-auto">
  {block.caption ? <p className="mb-2 text-sm text-ink-muted">{block.caption}</p> : null}
- <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
+ <table
+ className={`w-full border-collapse text-left text-sm ${block.headers.length > 2 ? "min-w-[28rem]" : ""}`}
+ >
  <thead>
  <tr className="border-b border-line">
  {block.headers.map((h) => (
@@ -66,7 +72,7 @@ function Block({ block }: { block: InsightBlock }) {
  </thead>
  <tbody>
  {block.rows.map((row, i) => (
- <tr key={i} className="border-b border-line/70">
+ <tr key={i} className="border-b border-line/70 align-top">
  {row.map((cell, j) => (
  <td key={j} className="py-2 pr-4 text-ink-muted">
  {cell}
@@ -103,9 +109,29 @@ export default async function InsightArticlePage({ params }: Props) {
  <p className="eyebrow mt-6">{category?.label}</p>
  <h1 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">{article.title}</h1>
  <p className="mt-3 text-sm text-ink-muted">
- By {article.author} · Published {article.publishedAt}
- {article.reviewedAt !== article.publishedAt ? ` · Reviewed ${article.reviewedAt}` : ""}
+ By {article.author} · {formatInsightDate(article.publishedAt)}
+ {article.reviewedAt !== article.publishedAt ? ` · Reviewed ${formatInsightDate(article.reviewedAt)}` : ""}
  </p>
+
+ {article.youtubeId ? (
+ <ArticleVideo youtubeId={article.youtubeId} title={article.youtubeTitle ?? article.title} />
+ ) : article.heroImage ? (
+ <figure className="mt-8">
+ <div className="relative aspect-[3/2] overflow-hidden rounded-sm bg-ink/5">
+ <Image
+ src={article.heroImage}
+ alt={article.heroImageAlt ?? ""}
+ fill
+ priority
+ sizes="(min-width: 768px) 44rem, 100vw"
+ className="object-cover object-[50%_30%]"
+ />
+ </div>
+ {article.heroImageCredit ? (
+ <figcaption className="mt-2 text-xs text-ink-muted">{article.heroImageCredit}</figcaption>
+ ) : null}
+ </figure>
+ ) : null}
 
  <section className="mt-10 rounded-sm border border-line bg-ink/[0.02] p-5 sm:p-6">
  <p className="eyebrow">Executive takeaway</p>
@@ -169,6 +195,21 @@ export default async function InsightArticlePage({ params }: Props) {
  </section>
  ) : null}
 
+ {article.relatedLinks?.length ? (
+ <section className="mt-12">
+ <h2 className="font-display text-2xl font-bold text-ink">Explore further</h2>
+ <ul className="mt-4 space-y-3">
+ {article.relatedLinks.map((l) => (
+ <li key={l.href}>
+ <Link href={l.href} className="font-medium text-maroon hover:underline">
+ {l.label}
+ </Link>
+ </li>
+ ))}
+ </ul>
+ </section>
+ ) : null}
+
  {related.length ? (
  <section className="mt-12">
  <h2 className="font-display text-2xl font-bold text-ink">Related analysis</h2>
@@ -193,7 +234,7 @@ export default async function InsightArticlePage({ params }: Props) {
  <Link href="/analyse" className="btn-ghost-dark w-full justify-center sm:w-auto">
  {siteConfig.cta.analyse}
  </Link>
- <Link href="/work-with-morgan" className="btn-ghost-dark w-full justify-center sm:w-auto">
+ <Link href="/strategy-session" className="btn-ghost-dark w-full justify-center sm:w-auto">
  {siteConfig.cta.strategySession}
  </Link>
  </section>

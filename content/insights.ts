@@ -59,7 +59,12 @@ export interface InsightArticle {
  category: InsightCategoryId;
  tags: string[];
  heroImage?: string;
+ heroImageAlt?: string;
+ heroImageCredit?: string;
+ /** When set, the video replaces the hero image at the top of the article. */
  youtubeId?: string;
+ youtubeTitle?: string;
+ youtubeUploadedAt?: string;
  keyTakeaway: string;
  keyNumbers?: { label: string; value: string }[];
  blocks: InsightBlock[];
@@ -67,6 +72,7 @@ export interface InsightArticle {
  conclusion: string;
  sources?: { label: string; url?: string; note?: string }[];
  relatedSlugs?: string[];
+ relatedLinks?: { label: string; href: string }[];
  relatedCalculatorSlug?: string;
  showDisclaimer?: boolean;
  /** Only published articles appear in hub/sitemap. */
@@ -85,6 +91,7 @@ export const insights: InsightArticle[] = [
  category: "investment-mathematics",
  tags: ["yield", "underwriting", "dubai"],
  heroImage: "/images/project-1.jpg",
+ heroImageAlt: "Morgan Kaiser in a Dubai apartment overlooking the city",
  keyTakeaway:
  "Gross yield starts the conversation. Net yield, after service charges, vacancy, management, and maintenance, decides whether the investment maths works for your capital.",
  keyNumbers: [
@@ -163,6 +170,7 @@ export const insights: InsightArticle[] = [
  category: "deal-analysis",
  tags: ["off-plan", "payment-plans", "cash-flow"],
  heroImage: "/images/project-2.jpg",
+ heroImageAlt: "Morgan Kaiser checking a phone in a Dubai apartment",
  keyTakeaway:
  "An off-plan price is incomplete without the payment schedule. The same ticket size can be a calm cash-flow fit or a liquidity problem depending on deposit, milestones, and post-handover balance.",
  blocks: [
@@ -212,16 +220,149 @@ export const insights: InsightArticle[] = [
  showDisclaimer: true,
  status: "published",
  },
+ {
+ slug: "why-investors-expand-into-abu-dhabi",
+ title: "Why Property Investors Expand Into Abu Dhabi",
+ excerpt:
+ "Most investors start in Dubai and add Abu Dhabi later. What the official 2026 figures show, and what to check before you buy there.",
+ author: "Morgan Kaiser",
+ publishedAt: "2026-12-22",
+ reviewedAt: "2026-12-22",
+ category: "market-intelligence",
+ tags: ["abu-dhabi", "saadiyat-island", "portfolio"],
+ heroImage: "/images/areas/saadiyat-island.jpg",
+ heroImageAlt: "The dome of Louvre Abu Dhabi on Saadiyat Island",
+ heroImageCredit: "Louvre Abu Dhabi. Photo by Tasos Lekkas, Wikimedia Commons, CC0.",
+ youtubeId: "Dq2fUmDyO3s",
+ youtubeTitle: "Why Serious Money is Moving To Abu Dhabi",
+ youtubeUploadedAt: "2026-11-07",
+ keyTakeaway:
+ "Abu Dhabi usually works best as the second step in a UAE portfolio. Sellers tend to hold firm and plans run longer, so buy for a five to ten year hold and check the resale and letting rules before you pay a deposit.",
+ keyNumbers: [
+ { label: "Property transactions, January to September 2026", value: "AED 171.26 billion, up 76.1% on 2025" },
+ { label: "Number of transactions, same period", value: "38,483, up 32.8%" },
+ { label: "Direct investment by non-resident individuals", value: "AED 17.22 billion (AED 8.2 billion in all of 2025)" },
+ { label: "Registration fee on an off-plan home", value: "2% of the sale price" },
+ ],
+ blocks: [
+ {
+ type: "paragraph",
+ text: "I recently took my team around Abu Dhabi: Saadiyat Island, the newer island projects and the developers behind them. I have been working on deals there for around eighteen months, and the same pattern keeps showing up. It is rare for someone to start with only Abu Dhabi. It is where a more serious investor expands.",
+ },
+ { type: "heading", text: "What the official figures show" },
+ {
+ type: "paragraph",
+ text: "The Abu Dhabi Real Estate Centre recorded AED 171.26 billion of property transactions in the first nine months of 2026, up 76.1% on the same period in 2025. Direct investment by non-resident individuals reached AED 17.22 billion, more than double the figure for the whole of 2025.",
+ },
+ {
+ type: "paragraph",
+ text: "Read those numbers carefully. The total includes AED 45.92 billion of mortgages as well as AED 119.33 billion of sales. It measures activity, not prices. A busy market does not tell you that a particular home is good value.",
+ },
+ { type: "heading", text: "Sellers hold firm, and that cuts both ways" },
+ {
+ type: "paragraph",
+ text: "In my experience, you see fewer distressed sales in Abu Dhabi than in Dubai. While looking for a client on Saadiyat, I found owners who simply would not move on price. That can support values when the market is nervous.",
+ },
+ {
+ type: "paragraph",
+ text: "It also means fewer bargains going in, and you should not assume a quick sale coming out. If your plan depends on reselling within a year or two, this may be the wrong market for that money.",
+ },
+ { type: "heading", text: "Check the resale terms before the floor plan" },
+ {
+ type: "paragraph",
+ text: "One island project we visited does not give consent to resell until handover. I like that rule. It keeps out buyers who were never able to complete, and it protects the owners who are. But it also locks you in, so you need to be able to fund every payment through to handover.",
+ },
+ { type: "heading", text: "Do not assume you can let it short term" },
+ {
+ type: "paragraph",
+ text: "Short lets need a holiday home licence from the Department of Culture and Tourism. Since 1 January 2026, a home needs a valid licence before it can be listed on a booking platform. The department's 2026 guide says holiday homes can be in any area of the emirate, subject to approvals and zoning, and it decides which areas are eligible.",
+ },
+ {
+ type: "paragraph",
+ text: "So ask about the exact building, not the island. Get the answer in writing from the developer or community manager, and work out your return on a normal yearly lease first. If it only works as a holiday let, it is a riskier purchase than it looks.",
+ },
+ { type: "heading", text: "Five checks before you reserve" },
+ {
+ type: "table",
+ headers: ["Check", "Why it matters"],
+ rows: [
+ ["When can I resell?", "Some developers hold back consent until handover."],
+ ["Can this building be let short term?", "A licence is required, and approval is not automatic."],
+ ["What have similar homes on this island sold for?", "Dubai prices are not a fair comparison."],
+ ["Which roads and bridges are open today?", "An announced bridge is not an open one."],
+ ["Can I hold for five to ten years?", "You may need time for the area to mature."],
+ ],
+ },
+ { type: "heading", text: "Think in years, not launches" },
+ {
+ type: "paragraph",
+ text: "I would rather work out what a home can do over five or ten years than chase the next launch. With off-plan, the real test comes at handover, when you find out whether the place became what you were told it would be. Buy something you understand and would be comfortable holding.",
+ },
+ ],
+ risks: [
+ "Off-plan homes can be handed over late, and nearby roads and amenities can slip too.",
+ "Resale can take longer than in the busiest parts of Dubai.",
+ "Rules on short lets, fees and resale can change. Confirm them for your exact unit.",
+ "Comments on seller behaviour are Morgan's own experience, not official data.",
+ ],
+ conclusion:
+ "Abu Dhabi can be a strong second step if you have the patience and the cash flow for it. Start with your plan, then the island, then the unit. If you would like a second opinion on a specific home, ask Morgan to analyse it or book a free session.",
+ sources: [
+ {
+ label: "Abu Dhabi Media Office: Abu Dhabi Real Estate Centre, first nine months of 2026",
+ url: "https://www.mediaoffice.abudhabi/en/economy/abu-dhabi-real-estate-centre-records-761-year-on-year-increase-in-transaction-value-reaching-aed1712bn-during-first-9-months-of-2026/",
+ note: "7 November 2026",
+ },
+ {
+ label: "Department of Culture and Tourism: The Guide to Holiday Homes in Abu Dhabi",
+ url: "https://dct.gov.ae/DataFolder/Policy/Final-Amended-Holiday-Homes-Guideline-2026-English-Version.pdf",
+ note: "version 02, 2026",
+ },
+ {
+ label: "Department of Culture and Tourism: Circular 8/2025 on holiday home licensing",
+ url: "https://dct.gov.ae/DataFolder/Circulars/Circular-8_2025_Obligations-Related-to-Holiday-Home-Licensing.pdf",
+ },
+ {
+ label: "DARI: off-plan unit registration fees",
+ url: "https://services.dari.ae/frequently-used-services/transactions/off-plan-unit-buysell-registration/",
+ },
+ ],
+ relatedSlugs: ["how-dubai-off-plan-payment-plans-work", "gross-vs-net-yield-dubai-property"],
+ relatedLinks: [
+ { label: "Investing in Abu Dhabi", href: "/invest/abu-dhabi" },
+ { label: "Saadiyat Island area guide", href: "/areas/saadiyat-island" },
+ { label: "Ramhan Island area guide", href: "/areas/ramhan-island" },
+ ],
+ relatedCalculatorSlug: "true-yield",
+ showDisclaimer: true,
+ status: "published",
+ },
 ];
+
+/** Drafts show only in a local preview started with SHOW_DRAFTS=1. Never set it on the live site. */
+const showDrafts = process.env.SHOW_DRAFTS === "1";
+
+function isVisible(article: InsightArticle) {
+ return article.status === "published" || showDrafts;
+}
+
+export function formatInsightDate(date: string) {
+ return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
+ day: "numeric",
+ month: "long",
+ year: "numeric",
+ timeZone: "UTC",
+ });
+}
 
 export function getPublishedInsights() {
  return insights
- .filter((a) => a.status === "published")
+ .filter(isVisible)
  .sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1));
 }
 
 export function getInsightBySlug(slug: string) {
- return insights.find((a) => a.slug === slug && a.status === "published");
+ return insights.find((a) => a.slug === slug && isVisible(a));
 }
 
 export function getInsightsByCategory(category: InsightCategoryId) {
