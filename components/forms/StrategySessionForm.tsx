@@ -8,7 +8,7 @@ import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import PhoneInput from "@/components/forms/PhoneInput";
 
 const fieldClass =
-  "w-full rounded-lg border border-ink/10 bg-paper/70 px-4 py-3.5 text-ink shadow-sm backdrop-blur-sm placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none focus:ring-1 focus:ring-maroon/30";
+  "w-full rounded-lg border border-ink/10 bg-paper/70 px-4 py-3.5 text-base text-ink shadow-sm backdrop-blur-sm placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none focus:ring-1 focus:ring-maroon/30";
 
 const CAPITAL_OPTIONS = [
   "Under AED 1M",

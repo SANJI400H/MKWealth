@@ -146,6 +146,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  const playedRef = useRef(new Set<string>());
  const touchYRef = useRef<number | null>(null);
  const tokenRef = useRef(0);
+ const lastCueRef = useRef<CinemaId | null>(null);
  const cancelScrollRef = useRef<(() => void) | null>(null);
 
  const [cue, setCue] = useState<CinemaCue>({
@@ -161,6 +162,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
 
  const emitCue = useCallback((id: CinemaId, mode: CinemaArriveMode) => {
  tokenRef.current += 1;
+ lastCueRef.current = id;
  setCue({ id, mode, token: tokenRef.current });
  }, []);
 
@@ -292,6 +294,18 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  cancelScrollRef.current = scrollToId(id);
  };
 
+ // Arrived without a snap (fast second swipe, scrollbar, browser jump): cue the section
+ // anyway, otherwise its text would stay hidden.
+ let idleTimer = 0;
+ const onScrollIdle = () => {
+ if (cancelScrollRef.current) return;
+ const id = OPENING_SNAP_IDS[indexRef.current];
+ if (!isCinemaId(id) || id === lastCueRef.current) return;
+ const top = document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+ if (Math.abs(top) > window.innerHeight * 0.5) return;
+ emitCue(id, playedRef.current.has(id) ? "final" : "play");
+ };
+
  const onScroll = () => {
  if (cancelScrollRef.current) return;
 
@@ -307,6 +321,9 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  }
  });
  indexRef.current = best;
+
+ window.clearTimeout(idleTimer);
+ idleTimer = window.setTimeout(onScrollIdle, 180);
  };
 
  window.addEventListener("wheel", onWheel, { passive: false, capture: true });
@@ -317,6 +334,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  window.addEventListener("scroll", onScroll, { passive: true });
 
  return () => {
+ window.clearTimeout(idleTimer);
  cancelScrollRef.current?.();
  cancelScrollRef.current = null;
  window.removeEventListener("wheel", onWheel, true);

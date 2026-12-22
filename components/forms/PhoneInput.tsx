@@ -106,7 +106,7 @@ export default function PhoneInput({
           aria-label="Country code"
           value={country.iso}
           onChange={(e) => onCountry(e.target.value)}
-          className="absolute inset-0 cursor-pointer opacity-0"
+          className="absolute inset-0 cursor-pointer text-base opacity-0"
         >
           <optgroup label="Popular">
             {priority.map((c) => (

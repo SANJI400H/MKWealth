@@ -9,7 +9,7 @@ import { getAttribution, trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/site-config";
 
 const fieldClass =
-  "rounded-md border border-ink/10 bg-paper px-4 py-3 text-ink placeholder:text-ink-muted/60 focus:border-maroon focus:outline-none";
+  "rounded-md border border-ink/10 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-muted/60 focus:border-maroon focus:outline-none";
 
 type FormState = {
   name: string;

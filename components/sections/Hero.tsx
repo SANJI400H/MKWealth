@@ -86,7 +86,6 @@ export default function Hero() {
     >
       <video
         ref={videoRef}
-        src={videoActs.act1.src}
         muted
         playsInline
         preload="auto"
@@ -96,7 +95,14 @@ export default function Hero() {
         className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ${
           settled ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
-      />
+      >
+        {/* Phones and reduced-motion visitors never see this film, so they never download it. */}
+        <source
+          src={videoActs.act1.src}
+          type="video/mp4"
+          media="(min-width: 768px) and (prefers-reduced-motion: no-preference)"
+        />
+      </video>
 
       <div
         className={`relative z-10 flex h-full flex-col transition-opacity duration-700 ease-out ${

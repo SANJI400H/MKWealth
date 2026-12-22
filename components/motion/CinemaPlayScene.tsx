@@ -36,6 +36,7 @@ interface CinemaPlaySceneProps {
 /** Wall-clock fallback; videos play at 1.2× so real clips finish sooner. */
 const PLAYBACK_RATE = 1.2;
 const FALLBACK_MS = 7000;
+const SLOW_FILM_MS = 1500;
 
 /**
  * bleed, full-bleed video, white copy panel slides in at textRevealAt.
@@ -64,6 +65,7 @@ export default function CinemaPlayScene({
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [ready, setReady] = useState(false);
+  const [near, setNear] = useState(actId === "home");
   const [reduced, setReduced] = useState(false);
   const [copyRevealed, setCopyRevealed] = useState(false);
   const isHome = actId === "home";
@@ -245,20 +247,25 @@ export default function CinemaPlayScene({
     }
 
     const onReady = () => {
+      window.clearTimeout(slow);
       video?.removeEventListener("loadedmetadata", onReady);
       run();
     };
+    // Slow connection: show the text rather than an empty screen while the film loads.
+    const slow = window.setTimeout(() => {
+      video?.removeEventListener("loadedmetadata", onReady);
+      if (!cancelled) showFinal();
+    }, SLOW_FILM_MS);
+    setNear(true);
     video?.addEventListener("loadedmetadata", onReady);
     const raf = window.requestAnimationFrame(() => {
-      if (videoRef.current && videoRef.current.readyState >= 1) {
-        video?.removeEventListener("loadedmetadata", onReady);
-        run();
-      }
+      if (videoRef.current && videoRef.current.readyState >= 1) onReady();
     });
 
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(slow);
       video?.removeEventListener("loadedmetadata", onReady);
     };
   }, [cueId, cueMode, cueToken, actId, isHome, reduced, showFinal, startPlay]);
@@ -286,6 +293,37 @@ export default function CinemaPlayScene({
   const revealed = copyRevealed || reduced;
   const panelFrom = panelSide === "right" ? "right" : "left";
 
+  // Fetch each film only when it is at most one screen away, and never before the page itself has loaded.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || near) return;
+    let observer: IntersectionObserver | null = null;
+    const watch = () => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer?.disconnect();
+          setNear(true);
+        },
+        { rootMargin: "100% 0px" },
+      );
+      observer.observe(video);
+    };
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
+    return () => {
+      window.removeEventListener("load", watch);
+      observer?.disconnect();
+    };
+  }, [near, reduced]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (near && video && video.readyState === 0 && video.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+      video.load();
+    }
+  }, [near]);
+
   const videoEl = !reduced ? (
     <video
       ref={videoRef}
@@ -295,7 +333,7 @@ export default function CinemaPlayScene({
       muted
       playsInline
       autoPlay={isHome}
-      preload="auto"
+      preload={near ? "auto" : "none"}
       aria-label={alt}
       onLoadedMetadata={(e) => {
         setReady(true);

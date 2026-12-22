@@ -122,7 +122,7 @@ export default function EditorialCarousel({
  </div>
 
  <div className="mt-8 flex min-h-11 items-center justify-between gap-4">
- <div className="flex items-center gap-2" role="tablist" aria-label="Slides">
+ <div className="flex min-w-0 flex-wrap items-center gap-2" role="tablist" aria-label="Slides">
  {Array.from({ length: count }).map((_, i) => (
  <button
  key={i}
@@ -136,7 +136,7 @@ export default function EditorialCarousel({
  />
  ))}
  </div>
- <div className="flex items-center gap-2">
+ <div className="flex shrink-0 items-center gap-2">
  <button
  type="button"
  aria-label={previousLabel}

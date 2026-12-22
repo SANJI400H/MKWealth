@@ -56,7 +56,7 @@ export default function PillSectionBar({
   return (
     <motion.nav
       aria-label={ariaLabel}
-      className={`sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-30 -mx-5 bg-transparent px-5 py-3 sm:top-[calc(4rem+env(safe-area-inset-top,0px))] sm:-mx-8 sm:px-8 ${className}`}
+      className={`sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-30 -mx-4 bg-transparent px-4 py-3 sm:top-[calc(4rem+env(safe-area-inset-top,0px))] sm:-mx-8 sm:px-8 ${className}`}
       initial={reduceMotion ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: easePremium }}
