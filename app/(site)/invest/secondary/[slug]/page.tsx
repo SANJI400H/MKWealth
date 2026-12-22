@@ -7,6 +7,9 @@ import { projectSeo } from "@/lib/seo-text";
 
 type Params = Promise<{ slug: string }>;
 
+/** Unknown slugs go straight to the ready-made not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getShelfProjects("secondary").map((project) => ({ slug: project.slug }));
 }

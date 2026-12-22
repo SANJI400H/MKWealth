@@ -17,6 +17,9 @@ import { siteConfig } from "@/lib/site-config";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Unknown slugs go straight to the ready-made not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
  return getPublishedInsights().map((a) => ({ slug: a.slug }));
 }

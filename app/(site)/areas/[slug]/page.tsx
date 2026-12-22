@@ -11,6 +11,9 @@ const MARKET_LABEL = { dubai: "Dubai", "abu-dhabi": "Abu Dhabi", rak: "Ras Al Kh
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Unknown slugs go straight to the ready-made not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getPublishedAreas().map((a) => ({ slug: a.slug }));
 }

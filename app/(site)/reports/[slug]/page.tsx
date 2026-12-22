@@ -8,6 +8,9 @@ import { regulatory } from "@/content/regulatory";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Unknown slugs go straight to the ready-made not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
  return getPublishedReports().map((r) => ({ slug: r.slug }));
 }
