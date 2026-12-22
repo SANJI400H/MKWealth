@@ -214,7 +214,7 @@ jobs:
                 "set -eu",
                 "mkdir -p /opt/mkwealth && cd /opt/mkwealth",
                 ("base=https://raw.githubusercontent.com/" + $repo + "/" + $sha + "/deploy/aws"),
-                "for f in compose.yaml Caddyfile deploy.sh; do curl -fsSL \"$base/$f\" -o \"$f.tmp\"; mv \"$f.tmp\" \"$f\"; done",
+                "for f in compose.yaml Caddyfile deploy.sh check-site.sh; do curl -fsSL \"$base/$f\" -o \"$f.tmp\"; mv \"$f.tmp\" \"$f\"; done",
                 "chmod 700 deploy.sh",
                 ("bash deploy.sh " + $img + " " + $region)
               ],
@@ -235,11 +235,44 @@ jobs:
             --query '[StandardOutputContent, StandardErrorContent]' --output text || true
           [[ "$status" == Success ]] || { echo "Deployment finished with status: $status" >&2; exit 1; }
 
-      - name: Smoke-test public site
+      # Cloudflare Bot Fight Mode challenges GitHub's runners, so the server checks the site itself.
+      - name: Smoke-test site from the server
         if: steps.current.outputs.deploy == 'true' && env.PUBLIC_URL != ''
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          params=$(jq -n --arg url "$PUBLIC_URL" \
+            '{commands: ["bash /opt/mkwealth/check-site.sh " + $url], executionTimeout: ["240"]}')
+          cmd_id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript --comment "mkwealth check ${GITHUB_SHA::12}" \
+            --parameters "$params" --query Command.CommandId --output text)
+          status=Pending
+          for _ in $(seq 1 60); do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          result=$(aws ssm get-command-invocation --command-id "$cmd_id" --instance-id "$INSTANCE_ID" --output json)
+          jq -r '.StandardErrorContent' <<<"$result" >&2
+          [[ "$status" == Success ]] || { echo "Site check finished with status: $status" >&2; exit 1; }
+          jq -r '.StandardOutputContent' <<<"$result" | { grep '^https://' || true; } > "$RUNNER_TEMP/pages.txt"
+          echo "Site answered. Sitemap pages: $(wc -l < "$RUNNER_TEMP/pages.txt")"
+
+      # The public route must reach Cloudflare. A bot challenge is fine; a server error is not.
+      - name: Check public route through Cloudflare
+        if: steps.current.outputs.deploy == 'true' && env.PUBLIC_URL != ''
+        shell: bash
         run: |
           for attempt in {1..10}; do
-            curl --fail --silent --show-error --max-time 15 "$PUBLIC_URL/" -o /dev/null && exit 0
+            code=$(curl --silent --show-error --max-time 15 -D "$RUNNER_TEMP/headers.txt" -o /dev/null \
+              -w '%{http_code}' "$PUBLIC_URL/") || code=000
+            if [[ "$code" == 200 ]]; then echo 'Public site answered.'; exit 0; fi
+            if [[ "$code" == 403 ]] && grep -qi '^cf-mitigated: *challenge' "$RUNNER_TEMP/headers.txt"; then
+              echo 'Cloudflare challenged this runner, as expected. The server check above passed.'
+              exit 0
+            fi
+            echo "Attempt $attempt: HTTP $code" >&2
             sleep 6
           done
           echo "Site did not answer at $PUBLIC_URL" >&2
@@ -254,8 +287,8 @@ jobs:
           INDEXNOW_KEY: 492ec597a544eb7e44d3e94ff81f75d0
         run: |
           host="$(printf '%s' "$PUBLIC_URL" | sed -E 's#^https?://##; s#/.*$##')"
-          curl --fail --silent --max-time 20 "$PUBLIC_URL/sitemap.xml" \
-            | grep -oE '<loc>[^<]+</loc>' | sed -E 's#</?loc>##g' | head -n 10000 \
+          [[ -s "$RUNNER_TEMP/pages.txt" ]] || { echo 'No sitemap pages to send.' >&2; exit 1; }
+          head -n 10000 "$RUNNER_TEMP/pages.txt" \
             | jq -Rn --arg host "$host" --arg key "$INDEXNOW_KEY" --arg loc "$PUBLIC_URL/$INDEXNOW_KEY.txt" \
                 '{host: $host, key: $key, keyLocation: $loc, urlList: [inputs]}' \
             | curl --silent --show-error --max-time 30 -o /dev/null -w 'IndexNow HTTP %{http_code}\n' \
