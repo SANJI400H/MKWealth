@@ -9,7 +9,7 @@ import { getAttribution, trackEvent } from "@/lib/analytics";
 import { trueCostWorksheet } from "@/content/true-cost-worksheet";
 
 const fieldClass =
-  "w-full rounded-md border border-ink/10 bg-paper px-4 py-3 text-ink placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none";
+  "w-full rounded-md border border-ink/10 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none";
 
 function WorksheetBody() {
   return (

@@ -29,7 +29,7 @@ function ServiceCard({ service, index }: { service: ServiceItem; index: number }
           <span className="block font-display text-[14px] font-bold text-white sm:text-[15px]">
             {service.title}
           </span>
-          <span className="mt-1 block text-[12px] leading-snug text-white/80 sm:text-[13px]">
+          <span className="mt-1 hidden text-[12px] leading-snug text-white/80 [@media(min-width:1024px)_and_(min-height:861px)]:block">
             {service.summary}
           </span>
         </span>
@@ -74,7 +74,7 @@ export default function Services() {
               <div className="absolute left-0 top-6 h-36 w-36 rounded-full bg-maroon/40 blur-3xl" />
               <div className="absolute right-0 top-1/3 h-32 w-32 rounded-full bg-maroon/30 blur-3xl" />
             </div>
-            <div className="service-scroller relative flex flex-col gap-2">
+            <div className="relative grid grid-cols-2 gap-2">
               {homepageServices.map((service, index) => (
                 <ServiceCard key={service.id} service={service} index={index} />
               ))}

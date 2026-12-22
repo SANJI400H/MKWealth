@@ -5,8 +5,8 @@ import { morganProfile } from "@/content/morgan-profile";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.morgankaiser.com").replace(/\/$/, "");
 
 /**
- * Google Appointment Schedule. Env wins. Empty string means the calendar is not configured.
- * TODO: confirm NEXT_PUBLIC_BOOKING_URL with Morgan before treating open slots as the public booking path.
+ * Public booking calendar. Env wins. Empty string means the calendar is not configured.
+ * This is Morgan's Google Calendar booking page, which adds a Google Meet link to every booking.
  */
 export const BOOKING_URL = (
   process.env.NEXT_PUBLIC_BOOKING_URL ??
@@ -28,8 +28,7 @@ export const siteConfig = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "971585300329",
   /**
    * Strategy session booking URL.
-   * TODO: set NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL) to Morgan's Google Appointment Schedule.
-   * The fallback is the schedule already configured for this site, not a placeholder.
+   * Override with NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL).
    */
   bookingUrl: BOOKING_URL,
   /** @deprecated Use bookingUrl */
