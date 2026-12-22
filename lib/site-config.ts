@@ -6,8 +6,7 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.morgankaiser.c
 
 /**
  * Public booking calendar. Env wins. Empty string means the calendar is not configured.
- * A calendly.com link opens with the visitor's name and email filled in; any other link is framed as is.
- * TODO: set to Morgan's Calendly link (Google Meet as the location). Until then: the Google schedule.
+ * This is Morgan's Google Calendar booking page, which adds a Google Meet link to every booking.
  */
 export const BOOKING_URL = (
   process.env.NEXT_PUBLIC_BOOKING_URL ??
@@ -29,8 +28,7 @@ export const siteConfig = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "971585300329",
   /**
    * Strategy session booking URL.
-   * TODO: set NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL) to Morgan's Calendly link.
-   * The fallback is the schedule already configured for this site, not a placeholder.
+   * Override with NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL).
    */
   bookingUrl: BOOKING_URL,
   /** @deprecated Use bookingUrl */

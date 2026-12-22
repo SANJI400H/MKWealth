@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTurnstile } from "@/components/forms/useTurnstile";
 import BookingSchedule from "@/components/booking/BookingSchedule";
 import { getAttribution, trackEvent } from "@/lib/analytics";
-import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import PhoneInput from "@/components/forms/PhoneInput";
+import { BOOKING_URL } from "@/lib/site-config";
 
 const fieldClass =
   "w-full rounded-lg border border-ink/10 bg-paper/70 px-4 py-3.5 text-base text-ink shadow-sm backdrop-blur-sm placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none focus:ring-1 focus:ring-maroon/30";
@@ -20,23 +20,20 @@ const CAPITAL_OPTIONS = [
 ] as const;
 
 /**
- * Tap a budget → name, email, phone → pick a time. The calendar confirms the booking at once
- * and emails the Google Meet link. The lead is saved before the calendar opens.
+ * Tap a budget → name and phone → pick a time on Morgan's Google calendar, which confirms at once
+ * and sends the Google Meet link. Google asks for the email itself (it can't be filled in from here),
+ * so this form doesn't. The lead is saved before the calendar opens.
  */
 export default function StrategySessionForm() {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [capital, setCapital] = useState("");
-  const [marketOptIn, setMarketOptIn] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const turnstile = useTurnstile();
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<"budget" | "details">("budget");
-  const [booked, setBooked] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
-  const handleBooked = useCallback(() => setBooked(true), []);
 
   // The visitor just tapped a budget: put the cursor in the first box, ready for autofill.
   useEffect(() => {
@@ -51,7 +48,7 @@ export default function StrategySessionForm() {
     box.focus({ preventScroll: true });
     // Not scrollIntoView: that also scrolls inside the rounded page section and cuts off its heading.
     window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - 96 });
-  }, [status, booked]);
+  }, [status]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,14 +63,12 @@ export default function StrategySessionForm() {
         body: JSON.stringify({
           turnstileToken,
           name,
-          email,
           phone,
           source: "strategy-session",
           budgetRange: capital,
           intent: "30-minute-strategy-session",
           attribution: getAttribution(),
           leadScoreHint: "high",
-          marketingOptIn: marketOptIn,
         }),
       });
       turnstile.reset();
@@ -88,6 +83,9 @@ export default function StrategySessionForm() {
 
       trackEvent("session_request", { content_name: "strategy-session" });
       setStatus("success");
+      // Open Google's calendar full page: framed inside this page, its times sit out of sight.
+      // The panel below is what shows while it opens, with a button in case it doesn't.
+      if (BOOKING_URL) window.location.assign(BOOKING_URL);
     } catch {
       setError("Network error. Please try again.");
       setStatus("error");
@@ -99,16 +97,14 @@ export default function StrategySessionForm() {
       <div
         ref={doneRef}
         tabIndex={-1}
-        className="w-[calc(100%+2.75rem)] shrink-0 rounded-2xl border border-maroon/20 bg-maroon/[0.06] px-1 py-6 text-center backdrop-blur-md focus:outline-none sm:w-full sm:px-6 sm:py-8"
+        className="mx-auto w-full max-w-lg rounded-2xl border border-maroon/20 bg-maroon/[0.06] px-4 py-6 text-center backdrop-blur-md focus:outline-none sm:px-6 sm:py-8"
       >
-        <p className="font-display text-xl font-bold text-ink">{booked ? "You're booked." : "Last step: pick a time"}</p>
+        <p className="font-display text-xl font-bold text-ink">Last step: pick a time</p>
         <p className="mx-auto mt-2 max-w-md px-3 leading-relaxed text-ink-muted">
-          {booked
-            ? `Your Google Meet link is on its way to ${email}.`
-            : "Your booking is confirmed straight away, and the Google Meet link goes to your email."}
+          Morgan&apos;s calendar is opening. Enter your email there to get your Google Meet link.
         </p>
-        <div className="mt-6 text-left">
-          <BookingSchedule name={name} email={email} booked={booked} onBooked={handleBooked} />
+        <div className="mt-6">
+          <BookingSchedule />
         </div>
       </div>
     );
@@ -143,7 +139,7 @@ export default function StrategySessionForm() {
             ))}
           </div>
         </fieldset>
-        <p className="text-xs leading-relaxed text-ink-muted">Tap one, add your details, then pick a time.</p>
+        <p className="text-xs leading-relaxed text-ink-muted">Tap one, add your name and number, then pick a time.</p>
       </div>
     );
   }
@@ -172,23 +168,10 @@ export default function StrategySessionForm() {
           className={`${fieldClass} text-center`}
         />
       </label>
-      <label className="flex flex-col items-center gap-2 text-sm text-ink-muted">
-        Email for your Google Meet link
-        <input
-          required
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={`${fieldClass} text-center`}
-        />
-      </label>
       <div className="flex flex-col items-center gap-2 text-sm text-ink-muted">
         <span>Phone / WhatsApp</span>
         <PhoneInput required aria-label="Phone / WhatsApp number" value={phone} onChange={setPhone} />
       </div>
-
-      <MarketReportOptIn checked={marketOptIn} onChange={setMarketOptIn} />
 
       {error ? (
         <p role="alert" className="text-sm text-maroon">
@@ -201,7 +184,7 @@ export default function StrategySessionForm() {
         {status === "submitting" ? "One moment…" : "Choose a time"}
       </button>
       <p className="mx-auto max-w-sm text-xs leading-relaxed text-ink-muted">
-        Free, 30 minutes, on Google Meet. No obligation.
+        Next, Morgan&apos;s Google calendar opens. Pick a time and enter your email there to get your Google Meet link.
       </p>
     </form>
   );

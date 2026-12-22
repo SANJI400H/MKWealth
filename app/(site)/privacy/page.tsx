@@ -21,8 +21,8 @@ export default function PrivacyPage() {
  email, phone, and investment details) to respond to enquiries and provide requested services.
  </p>
  <p>
- When you book a session, your name, email and chosen time are handled by our scheduling provider (Calendly or
- Google Calendar) so it can confirm the booking and send your meeting link.
+ When you book a session, your name, email and chosen time are handled by our scheduling provider (Google
+ Calendar) so it can confirm the booking and send your meeting link.
  </p>
  <p>
  We may use email and messaging providers to notify us of leads. With your cookie preferences, analytics

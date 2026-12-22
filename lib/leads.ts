@@ -190,7 +190,9 @@ export function parseLead(body: LeadInput):
   if ((!allowEmptyPhone || phone) && !PHONE_PATTERN.test(phone)) {
     return { ok: false, error: PHONE_ERROR, status: 400 };
   }
-  if (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email)) {
+  // Session visitors give their email to Google when they book, so the form does not ask for it.
+  const allowEmptyEmail = source === "strategy-session";
+  if ((!allowEmptyEmail || email) && (email.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(email))) {
     return { ok: false, error: "Enter a valid email address.", status: 400 };
   }
 
@@ -219,7 +221,7 @@ export function parseLead(body: LeadInput):
       calculatorSnapshot: asJsonString(body.calculatorSnapshot),
       attribution: asJsonString(body.attribution),
       leadScoreHint,
-      marketingOptIn: body.marketingOptIn === true || body.marketingOptIn === "true",
+      marketingOptIn: Boolean(email) && (body.marketingOptIn === true || body.marketingOptIn === "true"),
       submittedAt: new Date().toISOString(),
     },
   };
