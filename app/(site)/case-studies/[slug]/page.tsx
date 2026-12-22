@@ -6,6 +6,9 @@ import { pageMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Unknown slugs go straight to the ready-made not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getPublishedCaseStudies().map((c) => ({ slug: c.slug }));
 }

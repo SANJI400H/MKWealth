@@ -29,8 +29,11 @@ export const metadata: Metadata = {
   description:
     "Morgan Kaiser. UAE Property Portfolio Strategist. Vision first, strategy second, property third. Numbers-led UAE property guidance for international investors.",
   icons: {
-    icon: [{ url: "/images/mk-logo.png", type: "image/png" }],
-    apple: [{ url: "/images/mk-logo.png" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/images/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/images/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
 
