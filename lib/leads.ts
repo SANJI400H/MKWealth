@@ -137,11 +137,10 @@ function parseJsonField(value: string): Record<string, unknown> | unknown[] | nu
   }
 }
 
-function deriveStatus(payload: LeadPayload): string {
+export function deriveStatus(payload: LeadPayload): string {
   if (payload.notes.includes("guide_status=pending_manual")) return "pending_manual";
   if (payload.notes.includes("guide_status=auto_approved")) return "auto_approved";
   if (payload.notes.includes("session_status=pending_manual")) return "pending_manual";
-  if (payload.source === "strategy-session") return "pending_manual";
   if (
     payload.leadScoreHint === "high" ||
     payload.leadScoreHint === "qualified" ||

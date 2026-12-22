@@ -5,8 +5,9 @@ import { morganProfile } from "@/content/morgan-profile";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.morgankaiser.com").replace(/\/$/, "");
 
 /**
- * Google Appointment Schedule. Env wins. Empty string means the calendar is not configured.
- * TODO: confirm NEXT_PUBLIC_BOOKING_URL with Morgan before treating open slots as the public booking path.
+ * Public booking calendar. Env wins. Empty string means the calendar is not configured.
+ * A calendly.com link opens with the visitor's name and email filled in; any other link is framed as is.
+ * TODO: set to Morgan's Calendly link (Google Meet as the location). Until then: the Google schedule.
  */
 export const BOOKING_URL = (
   process.env.NEXT_PUBLIC_BOOKING_URL ??
@@ -28,7 +29,7 @@ export const siteConfig = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "971585300329",
   /**
    * Strategy session booking URL.
-   * TODO: set NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL) to Morgan's Google Appointment Schedule.
+   * TODO: set NEXT_PUBLIC_BOOKING_URL (or the legacy NEXT_PUBLIC_CALENDLY_URL) to Morgan's Calendly link.
    * The fallback is the schedule already configured for this site, not a placeholder.
    */
   bookingUrl: BOOKING_URL,

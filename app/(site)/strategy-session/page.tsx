@@ -28,8 +28,8 @@ const faqs = [
     a: "No. Sessions run on Google Meet, so you can join from anywhere.",
   },
   {
-    q: "What happens after I submit?",
-    a: "You pick a time on Morgan's calendar straight away. Morgan confirms personally and sends the Google Meet link.",
+    q: "How do I get the meeting link?",
+    a: "Pick a time and your session is booked straight away. The Google Meet link is sent to your email.",
   },
   {
     q: "Will I be pushed into a property?",
@@ -91,8 +91,8 @@ export default function StrategySessionPage() {
             property strategy session
           </h1>
           <p className="relative mx-auto mt-5 max-w-2xl text-lg text-ink-muted">
-            One conversation with Morgan about what your capital needs to achieve, before any brochure. Share a few
-            details, then pick a time.
+            One conversation with Morgan about what your capital needs to achieve, before any brochure. Tap your
+            budget, add your details and pick a time.
           </p>
           <ul className="relative mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2 text-sm font-semibold text-ink">
             {["Free", "30 minutes", "Google Meet", "No obligation"].map((tag) => (

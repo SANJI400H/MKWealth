@@ -33,11 +33,11 @@ export default function TrueCostPage() {
             <section className="mx-auto mt-14 max-w-xl border-t border-line pt-10 text-center">
               <h2 className="font-display text-2xl font-bold text-ink">Next step</h2>
               <p className="mt-3 text-ink-muted">
-                Want Morgan to run the numbers on a live unit? Request a 30-minute strategy session. He reviews
-                each request and sends a Google Meet invite if approved.
+                Want Morgan to run the numbers on a live unit? Book a free 30-minute strategy session and
+                get your Google Meet link by email.
               </p>
               <Link href="/strategy-session" className="btn-primary mt-6 inline-flex w-full justify-center sm:w-auto">
-                Request strategy session
+                Book strategy session
               </Link>
               <p className="mt-4 text-sm text-ink-muted">
                 <Link href="/video-guides" className="font-semibold text-maroon hover:underline">
