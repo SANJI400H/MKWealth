@@ -13,11 +13,14 @@ Push to `main` runs **Build and deploy** (`.github/workflows/deploy.yml`):
 1. **build**: lint, build the Docker image, smoke-test it, publish to `ghcr.io/sanji400h/mkwealth`.
 2. **deploy-aws**: sign in to AWS with GitHub OIDC (role `mkwealth-github-deploy`), copy the image to ECR
    `mkwealth-web`, then send an SSM Run Command to the instance. The instance downloads
-   `deploy/aws/{compose.yaml,Caddyfile,deploy.sh}` at that commit and runs `deploy.sh`, which:
+   `deploy/aws/{compose.yaml,Caddyfile,deploy.sh,check-site.sh}` at that commit and runs `deploy.sh`, which:
    - rebuilds `/opt/mkwealth/runtime.env` from Parameter Store `/mkwealth/prod/*` (values set to `__unset__` are skipped),
    - pulls the image and starts it, waiting for the Docker health check,
    - rolls back to the previous image if the new one is unhealthy.
 3. The job finishes with a request to `AWS_PUBLIC_URL`.
+
+After the deploy, `check-site.sh` checks the site from the server itself, because Cloudflare Bot Fight Mode
+challenges GitHub's runners. The runner then only confirms that the public address reaches Cloudflare.
 
 Pull requests build and smoke-test only. No SSH keys exist anywhere in this setup.
 
