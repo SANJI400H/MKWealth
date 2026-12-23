@@ -14,6 +14,8 @@ export default function Bio() {
  <CinemaPlayScene
  actId="about"
  src={act.src}
+ phoneSrc={act.phoneSrc}
+ poster={act.poster}
  alt={act.alt}
  textRevealAt={act.textRevealAt}
  panelSide="right"

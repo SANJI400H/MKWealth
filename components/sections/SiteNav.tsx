@@ -266,7 +266,7 @@ function MobileAccordion({
   );
 }
 
-/** Fixed header. Clears while a cinema video is playing, then returns to paper. */
+/** Fixed header. On tablets and up it clears while a cinema video is playing, then returns to paper. */
 export default function SiteNav() {
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
@@ -323,7 +323,7 @@ export default function SiteNav() {
 
   const clearBar = videoPlaying && !open;
   const headerClass = clearBar
-    ? "border-b border-transparent bg-transparent"
+    ? "border-b border-line bg-paper md:border-transparent md:bg-transparent"
     : "border-b border-line bg-paper";
 
   return (

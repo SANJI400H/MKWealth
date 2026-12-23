@@ -14,6 +14,10 @@ type PanelCover = "side" | "full";
 interface CinemaPlaySceneProps {
   actId: CinemaId;
   src: string;
+  /** Lighter copy of the same film for screens under 768px. */
+  phoneSrc: string;
+  /** First frame of the film, shown until it plays. */
+  poster: string;
   alt: string;
   /** Fraction of duration (0 to 1) when copy reveals. */
   textRevealAt?: number;
@@ -45,6 +49,8 @@ const SLOW_FILM_MS = 1500;
 export default function CinemaPlayScene({
   actId,
   src,
+  phoneSrc,
+  poster,
   alt,
   textRevealAt = 0.5,
   objectPosition = "center",
@@ -62,6 +68,8 @@ export default function CinemaPlayScene({
   const phaseRef = useRef<Phase>("idle");
   const revealArmedRef = useRef(false);
   const homeBootedRef = useRef(false);
+  const cancelTapRef = useRef<(() => void) | null>(null);
+  const startPlayRef = useRef<() => void>(() => undefined);
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [ready, setReady] = useState(false);
@@ -134,11 +142,10 @@ export default function CinemaPlayScene({
 
       const fromStart = opts?.fromStart !== false;
 
-      if (fromStart || !revealArmedRef.current) {
-        revealArmedRef.current = false;
-        setCopyRevealed(false);
-      }
+      cancelTapRef.current?.();
       setPhaseBoth("playing");
+      // Phones show the film above the text, so both can run together.
+      if (window.matchMedia("(max-width: 767px)").matches) revealCopy();
 
       try {
         video.muted = true;
@@ -158,12 +165,28 @@ export default function CinemaPlayScene({
 
       try {
         await video.play();
-      } catch {
-        showFinal();
+      } catch (error) {
+        if (!(error instanceof DOMException) || error.name !== "NotAllowedError") {
+          showFinal();
+          return;
+        }
+        // iPhone Low Power Mode blocks films until the visitor taps: keep the first frame and wait.
+        clearFallback();
+        revealCopy();
+        setPhaseBoth("idle");
+        const onTap = () => startPlayRef.current();
+        window.addEventListener("click", onTap, { once: true });
+        cancelTapRef.current = () => window.removeEventListener("click", onTap);
       }
     },
-    [actId, reduced, showFinal],
+    [actId, reduced, revealCopy, showFinal],
   );
+
+  useEffect(() => {
+    startPlayRef.current = () => void startPlay({ fromStart: true });
+  }, [startPlay]);
+
+  useEffect(() => () => cancelTapRef.current?.(), []);
 
   useLayoutEffect(() => {
     if (!hasCinemaPlayed(actId)) return;
@@ -251,10 +274,12 @@ export default function CinemaPlayScene({
       video?.removeEventListener("loadedmetadata", onReady);
       run();
     };
-    // Slow connection: show the text rather than an empty screen while the film loads.
+    // Slow connection: show the text now, and let the film start as soon as it has loaded.
     const slow = window.setTimeout(() => {
       video?.removeEventListener("loadedmetadata", onReady);
-      if (!cancelled) showFinal();
+      if (cancelled) return;
+      revealCopy();
+      run();
     }, SLOW_FILM_MS);
     setNear(true);
     video?.addEventListener("loadedmetadata", onReady);
@@ -268,7 +293,7 @@ export default function CinemaPlayScene({
       window.clearTimeout(slow);
       video?.removeEventListener("loadedmetadata", onReady);
     };
-  }, [cueId, cueMode, cueToken, actId, isHome, reduced, showFinal, startPlay]);
+  }, [cueId, cueMode, cueToken, actId, isHome, reduced, revealCopy, showFinal, startPlay]);
 
   useEffect(() => {
     if (phase === "done" && ready) freezeLastFrame();
@@ -292,6 +317,22 @@ export default function CinemaPlayScene({
 
   const revealed = copyRevealed || reduced;
   const panelFrom = panelSide === "right" ? "right" : "left";
+
+  // Phones: show the text as soon as the section scrolls in, whatever the film is doing.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !window.matchMedia("(max-width: 767px)").matches) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        revealCopy();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [reduced, revealCopy]);
 
   // Fetch each film only when it is at most one screen away, and never before the page itself has loaded.
   useEffect(() => {
@@ -329,7 +370,7 @@ export default function CinemaPlayScene({
       ref={videoRef}
       className="absolute inset-0 h-full w-full object-cover"
       style={{ objectPosition }}
-      src={src}
+      poster={poster}
       muted
       playsInline
       autoPlay={isHome}
@@ -337,10 +378,15 @@ export default function CinemaPlayScene({
       aria-label={alt}
       onLoadedMetadata={(e) => {
         setReady(true);
-        if (!isHome) e.currentTarget.pause();
+        if (!isHome && phaseRef.current !== "playing") e.currentTarget.pause();
       }}
       onCanPlay={() => setReady(true)}
       onPlaying={() => {
+        // Time the film from when it really starts, not from when it was asked to.
+        if (phaseRef.current === "playing") {
+          clearFallback();
+          fallbackRef.current = setTimeout(showFinal, FALLBACK_MS);
+        }
         if (isHome && phaseRef.current === "idle") {
           setPhaseBoth("playing");
           homeBootedRef.current = true;
@@ -348,11 +394,17 @@ export default function CinemaPlayScene({
       }}
       onTimeUpdate={onTimeUpdate}
       onEnded={() => showFinal()}
-      onError={() => {
-        setReady(true);
-        showFinal();
-      }}
-    />
+    >
+      <source src={phoneSrc} type="video/mp4" media="(max-width: 767px)" />
+      <source
+        src={src}
+        type="video/mp4"
+        onError={() => {
+          setReady(true);
+          showFinal();
+        }}
+      />
+    </video>
   ) : null;
 
   /* Split: phone = compact video over copy; tablet+ = side-by-side. */
@@ -360,12 +412,12 @@ export default function CinemaPlayScene({
     const copyOnLeft = panelSide === "left";
     const frameSize =
       mediaSize === "narrow"
-        ? "h-[min(26vh,12.5rem)] w-auto max-w-[min(100%,11.5rem)] sm:h-[min(36vh,17rem)] sm:max-w-[16rem] md:h-[min(58vh,26rem)] md:max-w-[22rem] lg:h-[min(78vh,44.1rem)] lg:max-w-[41rem]"
-        : "h-[min(28vh,13.5rem)] w-auto max-w-[min(100%,12.5rem)] sm:h-[min(38vh,18rem)] sm:max-w-[18rem] md:h-[min(60vh,28rem)] md:max-w-[24rem] lg:h-[min(80vh,46.2rem)] lg:max-w-[43rem]";
+        ? "h-[clamp(8.5rem,26svh,13rem)] w-full sm:w-auto sm:h-[min(36vh,17rem)] sm:max-w-[16rem] md:h-[min(58vh,26rem)] md:max-w-[22rem] lg:h-[min(78vh,44.1rem)] lg:max-w-[41rem]"
+        : "h-[clamp(8.5rem,26svh,13rem)] w-full sm:w-auto sm:h-[min(38vh,18rem)] sm:max-w-[18rem] md:h-[min(60vh,28rem)] md:max-w-[24rem] lg:h-[min(80vh,46.2rem)] lg:max-w-[43rem]";
 
     const media = (
       <div className="flex shrink-0 items-center justify-center px-5 pb-2 pt-[max(4.25rem,calc(env(safe-area-inset-top)+3.25rem))] sm:px-8 sm:pb-5 md:basis-[46%] md:justify-end md:pb-10 md:pt-24 lg:basis-[54%] lg:px-10 lg:pb-14 lg:pt-28">
-        <div className={`relative aspect-[1074/1024] overflow-hidden bg-[#f5f5f7] ${frameSize}`}>
+        <div className={`relative overflow-hidden sm:aspect-[1074/1024] bg-[#f5f5f7] ${frameSize}`}>
           {!ready && !reduced ? <div className="media-skeleton absolute inset-0" aria-hidden /> : null}
           {videoEl}
         </div>
@@ -415,7 +467,7 @@ export default function CinemaPlayScene({
       <div className="absolute inset-0 bg-paper" aria-hidden />
       {!ready && !reduced ? <div className="media-skeleton absolute inset-0 z-0" aria-hidden /> : null}
 
-      <div className="absolute inset-0 z-[1]">{videoEl}</div>
+      <div className="cinema-film absolute inset-0 z-[1]">{videoEl}</div>
 
       {children ? (
         coverFull ? (
