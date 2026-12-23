@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "UAE Property Investment Opportunities | Morgan Kaiser",
   description:
-    "UAE property listed by how you buy: offplan, offplan resale, commercial offices, and ready homes in named communities.",
+    "Off-plan, resale, commercial and ready property in Dubai and Abu Dhabi for international investors, with prices, payment plans and handover dates.",
   path: "/invest",
 });
 

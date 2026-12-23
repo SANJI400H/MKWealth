@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import FaqSection from "@/components/insights/FaqSection";
 import GuideCallout from "@/components/insights/GuideCallout";
+import GuideLinks from "@/components/insights/GuideLinks";
 import RakInvestTabs, { RakCompareLinks } from "@/components/invest/RakInvestTabs";
 import MarketCover from "@/components/invest/MarketCover";
 import PageIntro from "@/components/ui/PageIntro";
+import { regulatory } from "@/content/regulatory";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
- title: "RAK Property Investment for Foreigners | Morgan Kaiser",
+ title: "Ras Al Khaimah Property Investment | Morgan Kaiser",
  description:
- "Ras Al Khaimah real estate investment compared to Dubai, lower entry prices, tourism growth, and the liquidity trade-offs foreign buyers should know.",
+ "Ras Al Khaimah property investment for foreigners: Al Marjan Island, the Wynn resort, transfer fees, and the resale risks compared with Dubai.",
  path: "/invest/rak",
 });
 
@@ -26,6 +28,16 @@ const faqItems = [
  "Tourism growth and major resort development on Al Marjan Island have drawn investor attention. That has not yet translated into Dubai-level market depth or liquidity.",
  },
  {
+ question: "When does the Wynn resort in Ras Al Khaimah open?",
+ answer:
+ "Wynn Resorts expects Wynn Al Marjan Island to open in September 2027. Opening dates can move, so do not buy on the date alone.",
+ },
+ {
+ question: "Are property prices rising in Ras Al Khaimah?",
+ answer:
+ "CBRE figures reported by Khaleej Times show apartment prices up 18% across the emirate and 23.1% on Al Marjan Island in the first half of 2026, compared with a year earlier. CBRE also said growth and sales have slowed since February.",
+ },
+ {
  question: "How does RAK compare to Dubai for foreigners?",
  answer:
  "Entry prices are meaningfully lower. In exchange, the resale market is thinner and rental demand is less proven outside a handful of communities. Better for investors comfortable holding through handover.",
@@ -33,7 +45,7 @@ const faqItems = [
  {
  question: "Does RAK property qualify for the Golden Visa?",
  answer:
- "Yes, the same commonly cited federal investment threshold may apply, subject to current rules. Tax treatment for typical individual property investment inside the UAE is often discussed separately from home-country tax obligations, confirm both.",
+ `It can. Federal guidance sets a minimum of ${regulatory.goldenVisa.headlineThresholdAed.value} for one or more properties in the applicant's own name. Confirm the process for a Ras Al Khaimah property before you rely on it.`,
  },
 ];
 
@@ -52,7 +64,7 @@ export default function RakInvestPage() {
  />
 
  <PageIntro
- title="Ras Al Khaimah Real Estate Investment"
+ title="Ras Al Khaimah Property Investment"
  lead="Lower entry prices, with yield as the main case. The resale market is thinner than Dubai."
  />
 
@@ -60,6 +72,12 @@ export default function RakInvestPage() {
  <RakCompareLinks />
 
  <FaqSection items={faqItems} />
+ <GuideLinks
+ slugs={[
+ "dubai-vs-abu-dhabi-vs-ras-al-khaimah-property",
+ "dubai-golden-visa-property-requirements",
+ ]}
+ />
  <GuideCallout />
  </div>
  </main>

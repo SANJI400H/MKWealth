@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import AreaDetailTabs from "@/components/invest/AreaDetailTabs";
 import { getAreaBySlug, getPublishedAreas } from "@/content/areas";
+import { getInsightBySlug } from "@/content/insights";
 import { pageMetadata } from "@/lib/metadata";
 import { buildTitle, clampDescription } from "@/lib/seo-text";
 
@@ -24,7 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!area) return {};
   return pageMetadata({
     title: buildTitle(`${area.name} Property Investment`, MARKET_LABEL[area.market]),
-    description: clampDescription([area.tagline, area.investorProfile, area.morganView]),
+    description: clampDescription([
+      `Investing in ${area.name}${area.name.includes(MARKET_LABEL[area.market]) ? "" : `, ${MARKET_LABEL[area.market]}`}: who it suits, prices, rental demand, supply, risks and resale`,
+      area.tagline,
+    ]),
     path: `/areas/${area.slug}`,
   });
 }
@@ -33,6 +37,13 @@ export default async function AreaPage({ params }: Props) {
   const { slug } = await params;
   const area = getAreaBySlug(slug);
   if (!area) notFound();
+
+  // Only titles go to the browser, so unpublished drafts never do.
+  const slugs = [...(area.relatedInsightSlugs ?? []), ...(area.market === "dubai" ? ["dubai-rental-yields-by-area"] : [])];
+  const insightLinks = slugs.flatMap((s) => {
+    const article = getInsightBySlug(s);
+    return article ? [{ slug: article.slug, title: article.title }] : [];
+  });
 
   return (
     <>
@@ -44,7 +55,7 @@ export default async function AreaPage({ params }: Props) {
             { name: area.name, path: `/areas/${area.slug}` },
           ]}
         />
-        <AreaDetailTabs area={area} />
+        <AreaDetailTabs area={area} insightLinks={insightLinks} />
       </main>
     </>
   );

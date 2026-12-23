@@ -6,9 +6,9 @@ import { areaImages } from "@/content/editorial-images";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
- title: "Areas | UAE Property Micro-Markets | Morgan Kaiser",
+ title: "Areas to Invest in Dubai, Abu Dhabi & RAK | Morgan Kaiser",
  description:
- "Community notes for Dubai, Abu Dhabi, and Ras Al Khaimah. Orientation, not a list of homes for sale.",
+ "Compare areas to invest in across Dubai, Abu Dhabi and Ras Al Khaimah: who each one suits, rental demand, supply, risks and how easy it is to resell.",
  path: "/areas",
 });
 
@@ -26,7 +26,7 @@ export default function AreasIndexPage() {
  <>
  <main className="page-shell-wide">
  <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Areas", path: "/areas" }]} />
- <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Areas</h1>
+ <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Areas to Invest in Dubai, Abu Dhabi and RAK</h1>
  <p className="mt-4 text-lg text-ink-muted">
  Community notes for Dubai, Abu Dhabi and Ras Al Khaimah. Orientation, not a ranking or a forecast.
  </p>

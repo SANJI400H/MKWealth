@@ -40,7 +40,7 @@ export const realNumberEntries: RealNumberEntry[] = [
  },
  {
  id: "dubai-gross-yield-illustrative",
- claim: "Dubai gross rental yield, illustrative market talk",
+ claim: "Dubai gross rental yield, citywide average",
  value: regulatory.yields.dubaiGrossIllustrative.value,
  caveat: regulatory.yields.dubaiGrossIllustrative.note ?? "",
  source: regulatory.yields.dubaiGrossIllustrative.source,

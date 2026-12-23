@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Mortgage Estimate Calculator | Morgan Kaiser",
+  title: "Dubai & UAE Mortgage Calculator | Morgan Kaiser",
   description:
-    "Illustrative UAE mortgage monthly payment estimate from price, down payment, rate, and term. Educational only.",
+    "Estimate the monthly payment on a Dubai or UAE mortgage from the price, deposit, interest rate and term. For residents and non-residents.",
   path: "/calculators/mortgage-estimate",
 });
 
@@ -24,7 +24,7 @@ export default async function MortgageEstimatePage() {
           ]}
         />
         <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">
-          Mortgage estimate
+          Dubai and UAE mortgage calculator
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-muted">
           Explore an indicative monthly payment. Financing coordination runs through {siteConfig.company} when a

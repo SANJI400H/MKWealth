@@ -13,9 +13,9 @@ import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = pageMetadata({
- title: "Investment Insights | Morgan Kaiser",
+ title: "Dubai & UAE Property Investment Insights | Morgan Kaiser",
  description:
- "Educational analysis on UAE property investment mathematics, markets, underwriting and portfolio strategy by Morgan Kaiser.",
+ "Guides and analysis on Dubai, Abu Dhabi and Ras Al Khaimah property: prices, rental yields, buying costs, payment plans and the risks to check.",
  path: "/insights",
 });
 
@@ -40,7 +40,7 @@ export default async function InsightsHubPage({
  <main className="page-shell">
  <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Insights", path: "/insights" }]} />
 
- <h1 className="page-h1">Investment Insights</h1>
+ <h1 className="page-h1">Property Investment Insights</h1>
  <p className="mt-4 text-lg text-ink-muted">
  Public knowledge from {siteConfig.name}: how to read yields, payment plans, markets, and risk, before
  you decide what to buy.

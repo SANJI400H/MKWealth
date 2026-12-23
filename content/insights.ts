@@ -1,3 +1,5 @@
+import { searchGuides } from "./search-guides.ts";
+
 export type InsightCategoryId =
  | "investment-mathematics"
  | "market-intelligence"
@@ -80,6 +82,7 @@ export interface InsightArticle {
 }
 
 export const insights: InsightArticle[] = [
+ ...searchGuides,
  {
  slug: "gross-vs-net-yield-dubai-property",
  title: "Gross Yield vs Net Yield in Dubai Property",

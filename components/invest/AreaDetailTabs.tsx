@@ -20,7 +20,14 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function AreaDetailTabs({ area }: { area: Area }) {
+export default function AreaDetailTabs({
+  area,
+  insightLinks,
+}: {
+  area: Area;
+  insightLinks: { slug: string; title: string }[];
+}) {
+  const marketLabel = { dubai: "Dubai", "abu-dhabi": "Abu Dhabi", rak: "Ras Al Khaimah" }[area.market];
   const related = getPublishedAreas()
     .filter((item) => item.market === area.market && item.slug !== area.slug)
     .slice(0, 3);
@@ -43,7 +50,7 @@ export default function AreaDetailTabs({ area }: { area: Area }) {
           <p className="font-display text-2xl font-bold text-white">{area.name}</p>
         </div>
       )}
-      <PageIntro title={area.name} lead={area.tagline}>
+      <PageIntro title={`${area.name} Property Investment`} lead={area.tagline}>
         {area.workingNote ? (
           <p className="mt-6 border border-line bg-surface px-4 py-3 text-sm text-ink-muted">{area.workingNote}</p>
         ) : null}
@@ -130,18 +137,18 @@ export default function AreaDetailTabs({ area }: { area: Area }) {
       </section>
 
       <p className="body-copy mt-12">
-        Market pillar:{" "}
+        Read next:{" "}
         <Link href={area.relatedMarketHref} className="font-semibold text-maroon hover:underline">
-          Open market page
+          {marketLabel} property investment
         </Link>
-        {area.relatedInsightSlugs?.length ? (
+        {insightLinks.length ? (
           <>
             {" · "}
-            {area.relatedInsightSlugs.map((slug, i) => (
+            {insightLinks.map(({ slug, title }, i) => (
               <span key={slug}>
                 {i > 0 ? " · " : null}
                 <Link href={`/insights/${slug}`} className="font-semibold text-maroon hover:underline">
-                  Related insight
+                  {title}
                 </Link>
               </span>
             ))}

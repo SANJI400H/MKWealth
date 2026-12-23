@@ -14,9 +14,9 @@ import { pageMetadata } from "@/lib/metadata";
 export const revalidate = 3600;
 
 export const metadata: Metadata = pageMetadata({
- title: "UAE Property Portfolio Strategist | Morgan Kaiser",
+ title: "Dubai & UAE Property Investment Strategist | Morgan Kaiser",
  description:
- "Morgan Kaiser, UAE property portfolio strategist. Numbers-led guidance for international investors buying in Dubai, Abu Dhabi and Ras Al Khaimah.",
+ "Property investment in Dubai, Abu Dhabi and Ras Al Khaimah for international buyers. Real costs, net yields and a clear plan. Free 30-minute session.",
  path: "/",
 });
 

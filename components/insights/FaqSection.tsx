@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { faqPageSchema, type FaqItem } from "@/lib/schema";
@@ -35,22 +35,19 @@ function FaqItemRow({ item }: { item: FaqItem }) {
           />
         </button>
       </h3>
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            id={panelId}
-            role="region"
-            aria-labelledby={buttonId}
-            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={reduceMotion ? undefined : { height: 0, opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.32, ease: easePremium }}
-            className="overflow-hidden"
-          >
-            <p className="body-copy pb-5 pr-8">{item.answer}</p>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      {/* The answer stays in the page while closed, so search engines and AI tools can read it. */}
+      <motion.div
+        id={panelId}
+        role="region"
+        aria-labelledby={buttonId}
+        inert={!open}
+        initial={false}
+        animate={open ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+        transition={{ duration: reduceMotion ? 0 : 0.32, ease: easePremium }}
+        className="overflow-hidden"
+      >
+        <p className="body-copy pb-5 pr-8">{item.answer}</p>
+      </motion.div>
     </div>
   );
 }

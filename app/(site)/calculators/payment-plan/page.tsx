@@ -5,9 +5,9 @@ import { regulatory } from "@/content/regulatory";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Off-Plan Payment Plan Calculator | Morgan Kaiser",
+  title: "Dubai Off-Plan Payment Plan Calculator | Morgan Kaiser",
   description:
-    "Stress-test construction-linked payment schedules against the cash you can actually deploy.",
+    "See when each off-plan instalment is due and how much cash you need at booking, during construction and at handover for a Dubai property.",
   path: "/calculators/payment-plan",
 });
 
@@ -23,7 +23,7 @@ export default async function PaymentPlanPage() {
           ]}
         />
         <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">
-          Off-Plan Payment Plan Calculator
+          Dubai Off-Plan Payment Plan Calculator
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-ink-muted">
           Match SPA instalments to your liquidity.

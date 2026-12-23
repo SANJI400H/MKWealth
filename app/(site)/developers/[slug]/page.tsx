@@ -24,7 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return {};
   return pageMetadata({
     title: buildTitle(`${d.name} Developer Review`, d.markets.map((m) => MARKET_LABEL[m]).join(" & ")),
-    description: clampDescription([d.tagline, d.overview, d.paymentPlanNotes]),
+    description: clampDescription([
+      `${d.name} developer review for investors: track record, delivery, payment plans and risks`,
+      d.tagline,
+    ]),
     path: `/developers/${d.slug}`,
   });
 }

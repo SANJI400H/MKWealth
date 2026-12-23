@@ -4,8 +4,8 @@ import CalculatorToolsCarousel from "@/components/calculators/CalculatorToolsCar
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Investment Calculators | Morgan Kaiser",
-  description: "Transparent UAE property investment calculators, starting with True Yield.",
+  title: "Dubai Property Investment Calculators | Morgan Kaiser",
+  description: "Free Dubai and UAE property calculators: rental yield, buying costs, mortgage payments and off-plan payment plans, with every assumption shown.",
   path: "/calculators",
 });
 
@@ -20,7 +20,7 @@ export default function CalculatorsIndexPage() {
             { name: "Calculators", path: "/calculators" },
           ]}
         />
-        <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Investment tools</h1>
+        <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Property investment calculators</h1>
         <p className="mt-4 text-lg text-ink-muted">
           Explore each calculator freely. Results show as you edit.
         </p>

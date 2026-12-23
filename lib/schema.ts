@@ -16,6 +16,9 @@ export function personSchema() {
       "Off-plan property",
       "UAE mortgages",
       "Rental yield analysis",
+      "Ras Al Khaimah real estate investment",
+      "UAE Golden Visa through property",
+      "Non-resident mortgages in the UAE",
       "Property portfolio strategy",
     ],
     hasCredential: {
@@ -127,6 +130,7 @@ export function articleSchema(article: InsightArticle) {
     dateModified: article.reviewedAt,
     author: {
       "@type": "Person",
+      "@id": `${siteConfig.siteUrl}/#person`,
       name: article.author,
       url: absoluteUrl("/about"),
     },

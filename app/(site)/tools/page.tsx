@@ -10,9 +10,9 @@ import { toolsSectionNav } from "@/content/navigation";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Investment Tools | Morgan Kaiser",
+  title: "UAE Property Investment Tools | Morgan Kaiser",
   description:
-    "UAE property calculators, the investor guide, and the True Cost worksheet for international buyers.",
+    "Free tools for buying property in Dubai and the UAE: yield, mortgage, buying cost and payment plan calculators, plus the investor guide.",
   path: "/tools",
 });
 
@@ -41,7 +41,7 @@ export default function ToolsPage() {
       />
 
       <section id="overview" className="pt-10" style={sectionAnchor}>
-        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Tools</h1>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Property Investment Tools</h1>
         <p className="mt-3 text-lg text-ink-muted">
           Calculators, the investor guide, and the True Cost worksheet.
         </p>

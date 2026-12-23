@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Off-Plan Resale Property in the UAE | Morgan Kaiser",
-  description: "Part-paid off-plan homes for resale in unfinished UAE communities: Palm Jebel Ali, The Hills, Al Naseem and Ramhan Island.",
+  description: "Buy an off-plan home from its first buyer before handover: Palm Jebel Ali, The Hills, Al Naseem and Ramhan Island. How resale works and what to check.",
   path: "/invest/offplan-resale",
 });
 
