@@ -221,11 +221,11 @@ export const areas: Area[] = [
  investorProfile:
  "Investors seeking lower entry than Dubai waterfront, accepting RAK liquidity and cycle differences, often via off-plan structures.",
  priceContext:
- "Entry can look attractive vs Dubai; total capital, fees, and plan schedules still decide risk. Avoid headline-only comparisons.",
+ "ValuStrat valued apartments here at AED 1,127 per sq ft on average in the third quarter of 2025, against about AED 890 in Al Hamra and Mina Al Arab. That is a premium for the location and the planned resort. New launches can ask far more, so compare with finished homes nearby.",
  rentalContext:
  "Hospitality and tourism adjacency may support some strategies when operational; confirm use case (long-let vs short-stay) and operator reality.",
  supply:
- "Masterplan phasing and competing launches can cluster supply. Overlay your handover date against regional inventory.",
+ "Cavendish Maxwell forecasts about 5,000 new homes across Ras Al Khaimah in 2027 and 8,000 in 2028. Check how many are due on the island in the year you get your keys.",
  infrastructure:
  "Island and access infrastructure are part of the thesis, verify what is delivered vs marketed for your phase.",
  risks: [
