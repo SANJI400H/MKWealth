@@ -145,6 +145,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  const cooldownRef = useRef(false);
  const playedRef = useRef(new Set<string>());
  const touchYRef = useRef<number | null>(null);
+ const touchIndexRef = useRef(0);
  const tokenRef = useRef(0);
  const lastCueRef = useRef<CinemaId | null>(null);
  const cancelScrollRef = useRef<(() => void) | null>(null);
@@ -261,6 +262,7 @@ export default function CinemaController({ children }: { children: ReactNode }) 
 
  const onTouchStart = (e: TouchEvent) => {
  touchYRef.current = e.touches[0]?.clientY ?? null;
+ touchIndexRef.current = indexRef.current;
  };
 
  const onTouchEnd = (e: TouchEvent) => {
@@ -276,6 +278,9 @@ export default function CinemaController({ children }: { children: ReactNode }) 
  const dy = start - end;
  if (Math.abs(dy) < touchSnapThreshold()) return;
  const dir = dy > 0 ? 1 : -1;
+ // A long swipe has already scrolled closer to the next section. Count from where the
+ // finger went down, or that section and its film would be skipped.
+ indexRef.current = touchIndexRef.current;
  if (!canLeaveSection(dir)) return;
  snap(dir);
  };

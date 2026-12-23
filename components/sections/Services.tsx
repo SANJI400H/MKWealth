@@ -52,6 +52,8 @@ export default function Services() {
       <CinemaPlayScene
         actId="services"
         src={act.src}
+        phoneSrc={act.phoneSrc}
+        poster={act.poster}
         alt={act.alt}
         textRevealAt={act.textRevealAt}
         layout="split"

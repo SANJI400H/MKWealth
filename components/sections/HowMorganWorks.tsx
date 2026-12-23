@@ -54,7 +54,7 @@ export default function HowMorganWorks() {
  </RevealOnScroll>
 
  <div className="section-body">
- <div className="flex flex-wrap gap-1 border-b border-silver" role="tablist" aria-label="Engagement stages">
+ <div className="grid grid-cols-2 gap-x-5 sm:flex sm:flex-wrap sm:gap-1 sm:border-b sm:border-silver" role="tablist" aria-label="Engagement stages">
  {howMorganWorksStages.map((s, i) => (
  <button
  key={s.id}
@@ -64,7 +64,7 @@ export default function HowMorganWorks() {
  aria-controls={`stage-panel-${s.id}`}
  id={`stage-tab-${s.id}`}
  onClick={() => setActive(i)}
- className={`relative px-4 pb-3.5 pt-2 text-left transition ${
+ className={`relative border-b border-silver pb-3.5 pt-3 sm:border-b-0 sm:px-4 sm:pt-2 text-left transition ${
  i === active ? "text-maroon" : "text-ink-muted hover:text-ink"
  }`}
  >
@@ -72,7 +72,7 @@ export default function HowMorganWorks() {
  <span className="mt-0.5 block text-sm font-semibold uppercase tracking-wide">{s.title}</span>
  <span
  aria-hidden
- className={`absolute inset-x-4 bottom-0 h-px ${i === active ? "bg-maroon" : "bg-transparent"}`}
+ className={`absolute inset-x-0 -bottom-px h-0.5 sm:inset-x-4 sm:bottom-0 sm:h-px ${i === active ? "bg-maroon" : "bg-transparent"}`}
  />
  </button>
  ))}

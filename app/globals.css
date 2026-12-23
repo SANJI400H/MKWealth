@@ -45,6 +45,19 @@ section[id] {
   min-height: 100svh;
 }
 
+/* Phones: fill the screen, but grow on short ones so no button is cut off. */
+@media (max-width: 767px) {
+  #home.cinema-section {
+    height: max(100svh, 41rem);
+  }
+
+  #about.cinema-section,
+  #services.cinema-section {
+    height: auto;
+    min-height: 100svh;
+  }
+}
+
 /* Visible keyboard focus without click rings */
 :focus-visible {
   outline: 2px solid var(--maroon);
@@ -111,8 +124,17 @@ body {
     @apply inline-flex min-h-11 items-center justify-center rounded-full px-7 text-[13px] font-semibold tracking-[-0.01em];
   }
 
+  /* Phones: every main button is the same width, height and text size, centred. */
+  @media (max-width: 639px) {
+    .btn-primary:not(.btn-sm),
+    .btn-ghost-dark:not(.btn-sm) {
+      @apply min-h-12 w-full px-5 text-center text-sm;
+    }
+  }
+
   .btn-primary {
     @apply py-3;
+    border: 1px solid transparent;
     background: var(--maroon);
     color: var(--brand-white);
     transition:
@@ -188,7 +210,7 @@ body {
   }
 
   .carousel-btn {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center border border-silver text-ink transition enabled:hover:border-maroon enabled:hover:text-maroon disabled:cursor-not-allowed disabled:opacity-30;
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-silver text-ink transition enabled:hover:border-maroon enabled:hover:text-maroon disabled:cursor-not-allowed disabled:opacity-30;
   }
 
   .eyebrow {
@@ -544,40 +566,32 @@ body {
 }
 
 @media (max-width: 767px) {
+  /* Phones: film across the top, text below it, so the text never covers the film. */
+  [data-panel-cover="side"] {
+    --film-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+    --film-height: min(56.25vw, 34svh);
+  }
+
+  [data-panel-cover="side"] .cinema-film,
+  [data-panel-cover="side"] > .media-skeleton {
+    inset: var(--film-top) 0 auto;
+    height: var(--film-height);
+  }
+
   [data-panel-cover="side"] .cinema-copy-panel {
-    inset: 0 !important;
-    top: 0 !important;
+    position: relative;
+    inset: auto !important;
+    margin-top: calc(var(--film-top) + var(--film-height));
     width: 100% !important;
     max-width: none !important;
-    max-height: none !important;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    padding-top: max(4.75rem, calc(1rem + env(safe-area-inset-top, 0px))) !important;
-    padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
-    padding-left: max(1.15rem, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(1.15rem, env(safe-area-inset-right, 0px)) !important;
-    transform: translate3d(0, 108%, 0);
-    box-shadow: none;
-    border-radius: 0;
+    align-items: flex-start;
+    padding: 1.5rem 1.25rem max(1.25rem, env(safe-area-inset-bottom, 0px)) !important;
+    transform: none;
   }
 
-  [data-panel-cover="side"][data-panel-side="left"] .cinema-copy-panel,
-  [data-panel-cover="side"][data-panel-side="right"] .cinema-copy-panel {
-    transform: translate3d(0, 108%, 0);
-    box-shadow: none;
-  }
-
-  [data-panel-cover="side"][data-revealed="true"] .cinema-copy-panel {
-    transform: translate3d(0, 0, 0);
-  }
-
-  [data-panel-cover="side"][data-panel-side="left"] .cinema-copy-inner,
-  [data-panel-cover="side"][data-panel-side="right"] .cinema-copy-inner {
-    transform: translate3d(0, 12px, 0);
-    width: 100%;
-    max-width: 28rem;
-    margin-inline: auto;
+  [data-panel-cover="side"] .cinema-copy-inner {
+    transform: translate3d(0, 14px, 0);
+    max-width: none;
   }
 }
 
