@@ -1,12 +1,11 @@
 import { siteConfig } from "@/lib/site-config";
 
-type LogoSize = "nav" | "hero" | "footer" | "loader";
+type LogoSize = "nav" | "hero" | "footer";
 
 const sizes: Record<LogoSize, string> = {
   nav: "h-8 w-auto sm:h-9",
   hero: "h-12 w-auto sm:h-16 md:h-20",
   footer: "h-10 w-auto",
-  loader: "h-16 w-auto sm:h-20",
 };
 
 interface BrandLogoProps {
