@@ -20,7 +20,7 @@ export const intelligenceVideos: IntelligenceVideo[] = [
  status: "published",
  category: "morgan",
  description: "Cinema introduction clip used on the homepage, positioning before inventory.",
- src: "/videos/walk-1.mp4",
+ src: "/videos/walk-1-1440.mp4",
  },
  {
  slug: "about-the-advisor",
@@ -28,7 +28,7 @@ export const intelligenceVideos: IntelligenceVideo[] = [
  status: "published",
  category: "morgan",
  description: "Supporting cinema act from the About sequence.",
- src: "/videos/walk-2.mp4",
+ src: "/videos/walk-2-1440.mp4",
  },
  {
  slug: "engagement-orientation",
@@ -36,7 +36,7 @@ export const intelligenceVideos: IntelligenceVideo[] = [
  status: "published",
  category: "process",
  description: "Services cinema act, strategy and underwriting before brochure tours.",
- src: "/videos/walk-3.mp4",
+ src: "/videos/walk-3-1440.mp4",
  },
  {
  slug: "guide-library-wave",
