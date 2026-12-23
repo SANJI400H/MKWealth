@@ -224,9 +224,12 @@ export const abuDhabiSectionNav: SectionNavItem[] = [
 
 export const rakSectionNav: SectionNavItem[] = [
  { id: "overview", label: "Overview" },
+ { id: "prices", label: "Prices" },
+ { id: "fit", label: "Who it suits" },
  { id: "compare", label: "Off-plan and ready" },
  { id: "costs-yield", label: "Costs and yield" },
- { id: "areas", label: "Areas" },
+ { id: "communities", label: "Areas" },
+ { id: "checks", label: "Checks" },
 ];
 
 export const areaDetailNav: SectionNavItem[] = [

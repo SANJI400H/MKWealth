@@ -58,10 +58,10 @@ export const investLocations: InvestLocation[] = [
  id: "rak",
  name: "Ras Al Khaimah",
  slug: "/invest/rak",
- tag: "Lower entry, yield-led",
- summary: "Lower entry prices, with yield as the main case.",
+ tag: "Smaller market, longer hold",
+ summary: "A smaller, tourism-led market for buyers who can hold for longer.",
  factors: [
- "Lower entry prices than Dubai or Abu Dhabi",
+ "Average apartment value: AED 1.18 million (ValuStrat, Q3 2025)",
  "Buyer transfer fee: 2% (RAK Municipality)",
  "Al Marjan Island is on the priority community list",
  ],
