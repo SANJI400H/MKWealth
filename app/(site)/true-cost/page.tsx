@@ -6,9 +6,9 @@ import { trueCostWorksheet } from "@/content/true-cost-worksheet";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
-  title: "True Cost Worksheet | Dubai Property Buying Costs | Morgan Kaiser",
+  title: "True Cost of Buying Property in Dubai | Morgan Kaiser",
   description:
-    "Unlock Morgan Kaiser’s True Cost of Buying in Dubai checklist. Acquisition fees, yield sanity checks, and questions before you reserve.",
+    "What it really costs to buy property in Dubai: transfer, agency, trustee and mortgage fees, plus the questions to ask before you reserve.",
   path: "/true-cost",
 });
 

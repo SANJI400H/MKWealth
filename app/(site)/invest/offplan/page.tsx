@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
   title: "Off-Plan Property in Dubai & Abu Dhabi | Morgan Kaiser",
-  description: "Off-plan launches in Dubai and Abu Dhabi still sold by the developer, with the starting price, payment plan and handover for each project.",
+  description: "Off-plan property in Dubai and Abu Dhabi: launches with starting prices, payment plans and handover dates, plus how off-plan buying works for foreigners.",
   path: "/invest/offplan",
 });
 

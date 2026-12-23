@@ -19,11 +19,11 @@ export const regulatory = {
  goldenVisa: {
  headlineThresholdAed: {
  value: "AED 2,000,000",
- note: "Property value threshold for the 10-year Golden Visa. Mortgaged and off-plan property can qualify; the earlier rule requiring 50% of the price to be paid was dropped in January 2024. Confirm current rules at the time of application.",
- source: "Khaleej Times, reporting Dubai Land Department and ICP rules",
- sourceUrl: "https://www.khaleejtimes.com/business/property/uae-golden-visa-dubai-drops-minimum-down-payment-required-for-property-owners",
- referencePeriod: "Rules as applied from January 2024",
- lastReviewed: "2026-12-12",
+ note: "Property value threshold for the 10-year Golden Visa. One or more properties, in the applicant's own name. Mortgaged property can qualify, but the Land Department asks for a bank letter and its page also mentions proof of AED 2 million paid, so get your own case confirmed in writing first.",
+ source: "Dubai Land Department, Golden Visa application (investor)",
+ sourceUrl: "https://dubailand.gov.ae/en/eservices/request-for-golden-visa-investor/",
+ referencePeriod: "Page as read on 22 December 2026",
+ lastReviewed: "2026-12-22",
  verified: true,
  } satisfies SourcedClaim,
  offPlanNote:
@@ -61,11 +61,13 @@ export const regulatory = {
  },
  yields: {
  dubaiGrossIllustrative: {
- value: "Illustrative gross rental yields often discussed in a wide band (commonly cited ~5–9% depending on unit type and area)",
- note: "Not a forecast. Yields vary by asset, entry price, achievable rent, vacancy, and costs. Use the specific unit, not a citywide average.",
- source: "Market practice / illustrative only, replace with sourced period data when available",
- lastReviewed: "2026-08-20",
- verified: false,
+ value: "Gross rental yields averaged 6.6% for apartments and 4.9% for villas and townhouses in Q3 2026, according to Cavendish Maxwell.",
+ note: "These are averages before costs, not a forecast. Service charges, empty months and fees bring the net figure down. Use the specific unit, not a citywide average.",
+ source: "Cavendish Maxwell Q3 2026, reported by Khaleej Times on 2 November 2026",
+ sourceUrl: "https://www.khaleejtimes.com/business/dubai-rents-1-in-5-tenants-now-pays-less-than-before-as-rentals-ease-on-new-supply",
+ referencePeriod: "Q3 2026",
+ lastReviewed: "2026-12-22",
+ verified: true,
  } satisfies SourcedClaim,
  abuDhabiGrossIllustrative: {
  value: "Illustrative gross yields in investment zones often discussed in a narrower band than Dubai's wider range",

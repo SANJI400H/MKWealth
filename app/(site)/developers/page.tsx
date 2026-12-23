@@ -6,9 +6,9 @@ import { developerLogos } from "@/content/editorial-images";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
- title: "Developers | Evaluation Framework | Morgan Kaiser",
+ title: "Dubai & Abu Dhabi Property Developers | Morgan Kaiser",
  description:
- "Developer evaluation frameworks for UAE property, delivery, payment plans, and suitability. Not project listings.",
+ "Property developers in Dubai and Abu Dhabi compared for investors: Emaar, Nakheel, Aldar, Modon, Sobha and more. Delivery, payment plans and risks.",
  path: "/developers",
 });
 
@@ -24,7 +24,7 @@ export default function DevelopersIndexPage() {
  { name: "Developers", path: "/developers" },
  ]}
  />
- <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Developers</h1>
+ <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Property Developers in Dubai and Abu Dhabi</h1>
  <p className="mt-4 text-lg text-ink-muted">
  The developers Morgan works with. Each note is about the company, not a project listing.
  </p>

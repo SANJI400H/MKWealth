@@ -3,6 +3,10 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import BookMeetingLink from "@/components/ui/BookMeetingLink";
 import StickySectionNav from "@/components/ui/StickySectionNav";
+import FaqSection from "@/components/insights/FaqSection";
+import GuideLinks from "@/components/insights/GuideLinks";
+import { shelfGuides } from "@/content/shelf-guides";
+import { regulatory } from "@/content/regulatory";
 import GlassProjectCarousel from "@/components/invest/GlassProjectCarousel";
 import {
   catalogueShelves,
@@ -112,8 +116,8 @@ export function InvestCatalogueHub() {
         />
 
         <section id="overview" className="pt-10" style={sectionAnchor}>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">Invest</h1>
-          <p className="mt-3 text-lg text-ink-muted">Offplan, offplan resale, commercial, and ready homes.</p>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">UAE Property Investment</h1>
+          <p className="mt-3 text-lg text-ink-muted">Off-plan, off-plan resale, commercial, and ready homes in Dubai and Abu Dhabi.</p>
           <p className="body-copy mt-8">
             Listed by how you buy. Each shelf below is one way into the catalogue, and each card opens that project.
           </p>
@@ -155,10 +159,18 @@ export function InvestCatalogueHub() {
           </p>
           <h2 className="pt-4 font-display text-2xl font-bold text-ink sm:text-3xl">Golden Visa</h2>
           <p className="body-copy">
-            Property at or above the commonly cited federal threshold may qualify, subject to current rules, including how
-            a mortgage and an off-plan payment are treated. Confirm the requirement at the time of application.
+            Property of {regulatory.goldenVisa.headlineThresholdAed.value} or more can support an application for the 10-year Golden
+            Visa. {regulatory.goldenVisa.headlineThresholdAed.note}
           </p>
         </section>
+
+        <GuideLinks
+          slugs={[
+            "how-to-buy-property-in-dubai-from-the-uk",
+            "is-dubai-property-a-good-investment",
+            "dubai-vs-abu-dhabi-vs-ras-al-khaimah-property",
+          ]}
+        />
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
@@ -177,6 +189,7 @@ export function InvestCatalogueHub() {
 export function ShelfListing({ shelfId }: { shelfId: ShelfId }) {
   const shelf = getShelf(shelfId);
   const projects = getShelfProjects(shelfId);
+  const guide = shelfGuides[shelfId];
   const cover = projectMedia[projects[0]?.slug ?? ""];
 
   return (
@@ -192,11 +205,18 @@ export function ShelfListing({ shelfId }: { shelfId: ShelfId }) {
           ]}
         />
         <section className="pt-10">
-          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{shelf.name}</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">{guide.heading}</h1>
           <p className="mt-3 text-lg text-ink-muted">{shelf.kicker}</p>
-          <p className="body-copy mt-8">{shelf.summary}</p>
+          {guide.intro.map((text) => (
+            <p key={text} className="body-copy mt-6">
+              {text}
+            </p>
+          ))}
+          <p className="body-copy mt-6">{shelf.summary}</p>
         </section>
         <GlassProjectCarousel projects={projects} label={`${shelf.name} projects`} className="mt-8" />
+        <FaqSection items={guide.faqs} />
+        <GuideLinks slugs={guide.guides} />
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-10 sm:flex-row">
           <BookMeetingLink href="/strategy-session" className="btn-primary w-full sm:w-auto" />
           <Link href="/guide" className="btn-ghost-dark w-full justify-center sm:w-auto">

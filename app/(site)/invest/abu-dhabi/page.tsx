@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import FaqSection from "@/components/insights/FaqSection";
 import GuideCallout from "@/components/insights/GuideCallout";
+import GuideLinks from "@/components/insights/GuideLinks";
 import AbuDhabiInvestTabs, { AbuDhabiCompareLinks } from "@/components/invest/AbuDhabiInvestTabs";
 import MarketCover from "@/components/invest/MarketCover";
 import PageIntro from "@/components/ui/PageIntro";
+import { regulatory } from "@/content/regulatory";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
  title: "Abu Dhabi Property Investment | Morgan Kaiser",
  description:
- "How Morgan Kaiser looks at Abu Dhabi property for international investors: islands, ready homes, and the differences from Dubai.",
+ "Abu Dhabi property investment for foreigners: Saadiyat, Yas, Reem and Hudayriyat islands, the 2% transfer fee, and how it compares with Dubai.",
  path: "/invest/abu-dhabi",
 });
 
@@ -25,12 +27,15 @@ const faqItems = [
  answer:
  "They suit different investors. Abu Dhabi tends toward steadier, lower-volatility pricing. Dubai has deeper off-plan inventory and more resale liquidity. Stability vs deal flow is the real trade-off.",
  },
+ {
+ question: "What is the transfer fee in Abu Dhabi?",
+ answer: `${regulatory.abuDhabiAcquisition.transferFee.value}. ${regulatory.abuDhabiAcquisition.transferFee.note}`,
+ },
  // Yield FAQ stays off the page until a sourced range and month are supplied. Do not invent the band.
  {
  question: "Does Abu Dhabi property qualify for the UAE Golden Visa?",
- // TODO(verify): re-check the property-value threshold, mortgage treatment, and off-plan paid percentage on the official ICP site before stating a number.
  answer:
- "Property investment at or above the commonly cited federal threshold may qualify, subject to current authority rules. Confirm requirements at the time of application, this site does not treat visa eligibility as guaranteed.",
+ "Federal guidance sets a minimum of AED 2,000,000 for one or more properties in the applicant's own name, including off-plan units from an approved developer. A loan from an approved local bank is allowed. Confirm the Abu Dhabi process and documents before you rely on it.",
  },
 ];
 
@@ -57,6 +62,13 @@ export default function AbuDhabiInvestPage() {
  <AbuDhabiCompareLinks />
 
  <FaqSection items={faqItems} />
+ <GuideLinks
+ slugs={[
+ "why-investors-expand-into-abu-dhabi",
+ "dubai-vs-abu-dhabi-vs-ras-al-khaimah-property",
+ "dubai-golden-visa-property-requirements",
+ ]}
+ />
  <GuideCallout />
  </div>
  </main>
