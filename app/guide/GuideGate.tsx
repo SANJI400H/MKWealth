@@ -81,9 +81,13 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
                 Understand the UAE market before you spend a dirham.
               </h1>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-silver">
-                Seven short films from Morgan Kaiser on where to invest, how to read a yield properly and when
-                leverage works for you. Answer five quick questions and the whole series opens.
+                Seven short films from Morgan Kaiser on where to invest, how to read a yield and when leverage
+                works for you.
               </p>
+              <button type="button" className="btn-primary mt-6" onClick={() => setFormOpen(true)}>
+                Get free access
+              </button>
+              <p className="mt-3 text-xs text-silver">Free · Opens straight away</p>
               <ol className="mt-8 grid w-full max-w-2xl gap-2 text-left sm:grid-cols-2">
                 {FILMS.map((film, i) => (
                   <li key={film} className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-paper">
@@ -92,10 +96,6 @@ export default function GuideGate({ initialUnlocked, error }: Props) {
                   </li>
                 ))}
               </ol>
-              <button type="button" className="btn-primary mt-8" onClick={() => setFormOpen(true)}>
-                Get free access
-              </button>
-              <p className="mt-3 text-xs text-silver">Free · About a minute · Watch on any device</p>
             </>
           )}
         </div>
