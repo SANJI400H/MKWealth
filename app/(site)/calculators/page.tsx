@@ -22,7 +22,7 @@ export default function CalculatorsIndexPage() {
         />
         <h1 className="mt-6 font-display text-4xl font-bold text-ink sm:text-5xl">Property investment calculators</h1>
         <p className="mt-4 text-lg text-ink-muted">
-          Explore each calculator freely. Results show as you edit.
+          Explore each calculator freely. Results show as you edit, and you can download them as a PDF report.
         </p>
         <div className="mt-10">
           <CalculatorToolsCarousel />

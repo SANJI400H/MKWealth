@@ -216,6 +216,7 @@ export const dubaiSectionNav: SectionNavItem[] = [
 
 export const abuDhabiSectionNav: SectionNavItem[] = [
  { id: "overview", label: "Overview" },
+ { id: "hudayriyat", label: "Hudayriyat" },
  { id: "compare", label: "Off-plan and ready" },
  { id: "costs-yield", label: "Costs and yield" },
  { id: "areas", label: "Areas" },
@@ -230,6 +231,19 @@ export const rakSectionNav: SectionNavItem[] = [
  { id: "costs-yield", label: "Costs and yield" },
  { id: "communities", label: "Areas" },
  { id: "checks", label: "Checks" },
+];
+
+export const hudayriyatNav: SectionNavItem[] = [
+ { id: "overview", label: "At a glance" },
+ { id: "communities", label: "Communities" },
+ { id: "homes", label: "Homes" },
+ { id: "island", label: "Open and planned" },
+ { id: "view", label: "Morgan's view" },
+ { id: "price", label: "Price" },
+ { id: "rental", label: "Rental" },
+ { id: "supply", label: "Supply" },
+ { id: "risks", label: "Risks" },
+ { id: "exit", label: "Exit" },
 ];
 
 export const areaDetailNav: SectionNavItem[] = [

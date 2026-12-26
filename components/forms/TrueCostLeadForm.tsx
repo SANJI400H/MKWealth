@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { useTurnstile } from "@/components/forms/useTurnstile";
+import DownloadReportButton from "@/components/tools/DownloadReportButton";
 import MarketReportOptIn from "@/components/forms/MarketReportOptIn";
 import PhoneInput from "@/components/forms/PhoneInput";
 import Link from "next/link";
@@ -10,6 +11,39 @@ import { trueCostWorksheet } from "@/content/true-cost-worksheet";
 
 const fieldClass =
   "w-full rounded-md border border-ink/10 bg-paper px-4 py-3 text-base text-ink placeholder:text-ink-muted/50 focus:border-maroon focus:outline-none";
+
+/** Remembers the unlock on this device, so a refresh or a later visit doesn't ask again. */
+const UNLOCK_KEY = "mk_true_cost_unlocked";
+const noSubscribe = () => () => {};
+
+function readUnlocked() {
+  try {
+    return window.localStorage.getItem(UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberUnlocked() {
+  try {
+    window.localStorage.setItem(UNLOCK_KEY, "1");
+  } catch {
+    // Private browsing: it stays open for this visit only.
+  }
+}
+
+function buildReport() {
+  return {
+    slug: "true-cost",
+    title: trueCostWorksheet.title,
+    intro: "A checklist for international investors. Tick each line before you trust a brochure number.",
+    sections: trueCostWorksheet.sections.map((section) => ({
+      type: "checklist" as const,
+      title: section.title,
+      items: [...section.items],
+    })),
+  };
+}
 
 function WorksheetBody() {
   return (
@@ -38,6 +72,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [marketOptIn, setMarketOptIn] = useState(false);
+  const remembered = useSyncExternalStore(noSubscribe, readUnlocked, () => false);
   const turnstile = useTurnstile();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -73,6 +108,7 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
       }
 
       trackEvent("worksheet_lead", { content_name: "true-cost" });
+      rememberUnlocked();
       setStatus("success");
     } catch {
       setError("Network error. Please try again.");
@@ -80,12 +116,15 @@ export default function TrueCostGate({ children }: { children?: ReactNode }) {
     }
   }
 
-  if (status === "success") {
+  if (status === "success" || remembered) {
     return (
       <>
         <div className="rounded-md border border-maroon/25 bg-maroon/5 px-5 py-6 text-center">
           <p className="font-display text-xl font-bold text-ink">Worksheet unlocked</p>
-          <p className="mt-2 text-sm text-ink-muted">Save or print this page. Checklist is below.</p>
+          <p className="mt-2 text-sm text-ink-muted">The checklist is below. Download it to keep a copy.</p>
+          <div className="mt-5 flex justify-center">
+            <DownloadReportButton build={buildReport} label="Download the worksheet" />
+          </div>
           <p className="mt-4 text-sm text-ink-muted">
             <Link href="/strategy-session" className="font-semibold text-maroon underline-offset-2 hover:underline">
               Request a strategy session →

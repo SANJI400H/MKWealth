@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import DownloadReportButton from "@/components/tools/DownloadReportButton";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -110,6 +111,52 @@ export default function PurchaseCostCalculator() {
  setCompleted(true);
  trackEvent("calculator_complete", { calculator: "purchase-cost" });
  }, [completed, result]);
+
+ const buildReport = () => {
+ const r = result!;
+ const aed = (n: number) => `AED ${money(n)}`;
+ return {
+ slug: "purchase-cost",
+ title: "Your Dubai buying cost report",
+ intro: "Based on the figures you entered in the buying cost calculator. An estimate, not a quote.",
+ highlights: [
+ { label: "Costs on top of the price", value: aed(r.acquisition) },
+ { label: "Costs as a share of price", value: `${(r.acquisitionPct * 100).toFixed(2)}%` },
+ { label: financed ? "Cash needed after the loan" : "Total capital deployed", value: aed(r.cashNeeded) },
+ ],
+ sections: [
+ {
+ type: "rows" as const,
+ title: "Every cost",
+ rows: [
+ { label: "Purchase price", value: aed(r.price), strong: true },
+ { label: `Dubai Land Department transfer fee (${dldPct}%)`, value: aed(r.dld) },
+ { label: `Agency commission (${agencyPct}%)`, value: aed(r.agency) },
+ { label: "Trustee / registration", value: aed(r.trustee) },
+ { label: "VAT on agency and trustee", value: aed(r.vat) },
+ { label: "DLD admin / title deed", value: aed(r.dldAdmin) },
+ ...(r.admin > 0 ? [{ label: "Admin / NOC / misc", value: aed(r.admin) }] : []),
+ ...(r.furn > 0 ? [{ label: "Furniture / fit-out", value: aed(r.furn) }] : []),
+ ...(r.oth > 0 ? [{ label: "Other", value: aed(r.oth) }] : []),
+ ...(financed
+ ? [
+ { label: "Mortgage registration (DLD)", value: aed(r.mortgageReg) },
+ { label: "Bank arrangement + valuation", value: aed(r.bankFees) },
+ ]
+ : []),
+ { label: "Total capital deployed", value: aed(r.total), strong: true },
+ ...(financed
+ ? [
+ { label: "Loan amount", value: aed(r.loan) },
+ { label: "Cash needed (after the loan)", value: aed(r.cashNeeded), strong: true },
+ ]
+ : []),
+ ],
+ },
+ ],
+ notes: ["Fees can change and buyer/seller splits vary. Confirm every fee for your own transaction."],
+ };
+ };
 
  return (
  <div className="grid gap-10 lg:grid-cols-2">
@@ -271,9 +318,12 @@ export default function PurchaseCostCalculator() {
  <dd className="text-ink">{(result.acquisitionPct * 100).toFixed(2)}%</dd>
  </div>
  </dl>
- <Link href="/strategy-session" className="btn-primary mt-8 inline-flex w-full justify-center sm:w-auto">
+ <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+ <DownloadReportButton build={buildReport} />
+ <Link href="/strategy-session" className="btn-primary inline-flex w-full justify-center sm:w-auto">
  {siteConfig.cta.strategySession}
  </Link>
+ </div>
  </div>
  )}
  </GatedResults>

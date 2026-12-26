@@ -7,6 +7,7 @@ import FaqSection from "@/components/insights/FaqSection";
 import GuideLinks from "@/components/insights/GuideLinks";
 import { shelfGuides } from "@/content/shelf-guides";
 import { regulatory } from "@/content/regulatory";
+import { HudayriyatFeature } from "@/components/invest/HudayriyatGuide";
 import GlassProjectCarousel from "@/components/invest/GlassProjectCarousel";
 import {
   catalogueShelves,
@@ -81,6 +82,7 @@ const sectionAnchor = {
 
 const investSections = [
   { id: "overview", label: "Overview" },
+  { id: "hudayriyat", label: "Hudayriyat" },
   ...catalogueShelves.map((shelf) => ({ id: shelf.id, label: shelf.name })),
 ];
 const investCover = projectMedia["infinity-ramhan-island"];
@@ -134,6 +136,8 @@ export function InvestCatalogueHub() {
             ))}
           </dl>
         </section>
+
+        <HudayriyatFeature />
 
         {catalogueShelves.map((shelf) => {
           const projects = getShelfProjects(shelf.id);

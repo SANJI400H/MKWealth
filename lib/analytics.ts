@@ -36,6 +36,7 @@ export type AnalyticsEvent =
   | "session_booked"
   | "calculator_start"
   | "calculator_complete"
+  | "report_download"
   | "guide_lead"
   | "guide_download"
   | "guide_qualify_step"

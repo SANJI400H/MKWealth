@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import DownloadReportButton from "@/components/tools/DownloadReportButton";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
 import { parseDecimal, requireNonNegativeAmount, requirePercent, requirePositiveAmount } from "@/lib/calculators/validate";
@@ -102,6 +103,10 @@ export default function TrueYieldCalculator() {
  return {
  price,
  rent,
+ dld,
+ agency,
+ trustee,
+ otherAcq,
  capital,
  vacancyLoss,
  management,
@@ -147,6 +152,55 @@ export default function TrueYieldCalculator() {
  net_yield_capital: Number(result.netYieldOnCapital.toFixed(4)),
  });
  }, [result]);
+
+ const buildReport = () => {
+ const r = result!;
+ const aed = (n: number) => `AED ${money(n)}`;
+ return {
+ slug: "true-yield",
+ title: "Your rental yield report",
+ intro: "Based on the figures you entered in the True Yield calculator. An estimate, not a valuation.",
+ highlights: [
+ { label: "Gross yield", value: ratio(r.grossYield) },
+ { label: "Net yield on capital", value: ratio(r.netYieldOnCapital) },
+ { label: "Net income a year", value: aed(r.netIncome) },
+ ],
+ sections: [
+ {
+ type: "rows" as const,
+ title: "What you put in",
+ rows: [
+ { label: "Purchase price", value: aed(r.price) },
+ { label: `DLD / transfer fee (${dldPct}%)`, value: aed(r.dld) },
+ { label: `Agency commission (${agencyPct}%)`, value: aed(r.agency) },
+ { label: "Trustee / registration", value: aed(r.trustee) },
+ { label: "VAT on agency and trustee", value: aed(r.vat) },
+ { label: "DLD admin / title deed", value: aed(r.dldAdmin) },
+ ...(r.otherAcq > 0 ? [{ label: "Other acquisition costs", value: aed(r.otherAcq) }] : []),
+ { label: "True capital deployed", value: aed(r.capital), strong: true },
+ ],
+ },
+ {
+ type: "rows" as const,
+ title: "What a year looks like",
+ rows: [
+ { label: "Annual rent", value: aed(r.rent) },
+ { label: `Vacancy (${vacancyPct}%)`, value: aed(r.vacancyLoss) },
+ { label: `Management (${managementPct}% of rent received)`, value: aed(r.management) },
+ { label: "Service charges", value: aed(r.service) },
+ { label: "Maintenance", value: aed(r.maint) },
+ { label: "Insurance", value: aed(r.ins) },
+ ...(r.cool > 0 ? [{ label: "Cooling", value: aed(r.cool) }] : []),
+ ...(r.other > 0 ? [{ label: "Other annual costs", value: aed(r.other) }] : []),
+ { label: "Total annual costs", value: aed(r.annualCosts), strong: true },
+ { label: "Net annual rental income", value: aed(r.netIncome), strong: true },
+ { label: "Net yield on purchase price", value: ratio(r.netYieldOnPrice) },
+ ],
+ },
+ ],
+ notes: ["Gross yield is rent ÷ price. Net yield on capital is net income ÷ true capital deployed. Mortgage costs are not included. Confirm every fee for your own transaction."],
+ };
+ };
 
  const fieldErrors: Record<string, string | null> = {
  "Purchase price (AED)": requirePositiveAmount(purchasePrice),
@@ -294,9 +348,12 @@ export default function TrueYieldCalculator() {
  </p>
  </div>
 
+ <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+ <DownloadReportButton build={buildReport} />
  <Link href="/strategy-session" className="btn-primary inline-flex w-full justify-center sm:w-auto">
  {siteConfig.cta.strategySession}
  </Link>
+ </div>
  <p className="text-xs text-ink-muted">
  Or{" "}
  <Link href="/work-with-morgan" className="text-maroon hover:underline">
