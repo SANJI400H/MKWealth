@@ -3,6 +3,7 @@
 import Link from "next/link";
 import AreaCarousel from "@/components/invest/AreaCarousel";
 import DeveloperCarousel from "@/components/invest/DeveloperCarousel";
+import { HudayriyatFeature } from "@/components/invest/HudayriyatGuide";
 import StickySectionNav from "@/components/ui/StickySectionNav";
 import { abuDhabiSectionNav } from "@/content/navigation";
 import { regulatory } from "@/content/regulatory";
@@ -24,6 +25,8 @@ export default function AbuDhabiInvestTabs() {
           thinner than Dubai&apos;s. That limits quick exits and it also limits speculation.
         </p>
       </section>
+
+      <HudayriyatFeature showProjects />
 
       <section id="compare" className="page-block">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Off-plan and ready</h2>

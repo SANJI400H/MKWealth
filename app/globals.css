@@ -756,3 +756,18 @@ body {
 .group:not(:hover) .img-smooth {
   will-change: auto;
 }
+
+/* Paper: nothing floats over the text, and the parts that only work on screen stay off the page. */
+@media print {
+  header.fixed {
+    position: absolute;
+  }
+
+  [aria-label="Cookie preferences"],
+  nav.sticky,
+  footer,
+  .btn-primary,
+  .btn-ghost-dark {
+    display: none !important;
+  }
+}

@@ -1,10 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import ScrollZoom from "@/components/motion/ScrollZoom";
 import PageIntro from "@/components/ui/PageIntro";
 import StickySectionNav from "@/components/ui/StickySectionNav";
-import { areaDetailNav } from "@/content/navigation";
+import { areaDetailNav, hudayriyatNav } from "@/content/navigation";
 import type { Area } from "@/content/areas";
 import { getPublishedAreas } from "@/content/areas";
 import { siteConfig } from "@/lib/site-config";
@@ -23,9 +24,14 @@ function Metric({ label, value }: { label: string; value: string }) {
 export default function AreaDetailTabs({
   area,
   insightLinks,
+  guide,
+  closing,
 }: {
   area: Area;
   insightLinks: { slug: string; title: string }[];
+  /** Extra sections for an area with its own researched guide. */
+  guide?: ReactNode;
+  closing?: ReactNode;
 }) {
   const marketLabel = { dubai: "Dubai", "abu-dhabi": "Abu Dhabi", rak: "Ras Al Khaimah" }[area.market];
   const related = getPublishedAreas()
@@ -86,13 +92,15 @@ export default function AreaDetailTabs({
       ) : null}
 
       <StickySectionNav
-        items={areaDetailNav}
+        items={guide ? hudayriyatNav : areaDetailNav}
         layoutId={`area-section-${area.slug}`}
         ariaLabel={`${area.name} topics`}
         className="mt-8"
       />
 
-      <section id="view" className="scroll-mt-[calc(3.5rem+env(safe-area-inset-top,0px)+3.75rem)] sm:scroll-mt-[calc(4rem+env(safe-area-inset-top,0px)+4rem)] mt-10">
+      {guide}
+
+      <section id="view" className={guide ? "page-block" : "scroll-mt-[calc(3.5rem+env(safe-area-inset-top,0px)+3.75rem)] sm:scroll-mt-[calc(4rem+env(safe-area-inset-top,0px)+4rem)] mt-10"}>
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Morgan&apos;s view</h2>
         <p className="body-copy mt-4">{area.morganView}</p>
       </section>
@@ -135,6 +143,8 @@ export default function AreaDetailTabs({
         <h2 className="font-display text-2xl font-bold text-ink">Exit considerations</h2>
         <p className="body-copy mt-4">{area.exitConsiderations}</p>
       </section>
+
+      {closing}
 
       <p className="body-copy mt-12">
         Read next:{" "}

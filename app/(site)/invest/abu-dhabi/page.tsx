@@ -20,7 +20,7 @@ const faqItems = [
  {
  question: "Can foreigners buy real estate in Abu Dhabi?",
  answer:
- "Yes. Foreign nationals can own freehold property in Abu Dhabi's designated investment zones, including Saadiyat Island, Yas Island, Al Reem Island, and Al Maryah Island.",
+ "Yes. Foreign nationals can own freehold property in Abu Dhabi's designated investment zones, including Saadiyat Island, Yas Island, Al Reem Island, Al Maryah Island and Hudayriyat Island. Confirm the zone and the ownership wording for your unit.",
  },
  {
  question: "Is Abu Dhabi real estate a better investment than Dubai?",

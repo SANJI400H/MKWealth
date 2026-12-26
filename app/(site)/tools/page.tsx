@@ -46,8 +46,8 @@ export default function ToolsPage() {
           Calculators, the investor guide, and the True Cost worksheet.
         </p>
         <p className="body-copy mt-8">
-          Work the numbers first. Unlock the private investor series when you are ready, then run the buying-cost
-          checklist before you trust a brochure figure.
+          Work the numbers first, then download your report as a PDF. Unlock the free investor films when you are ready,
+          and run the buying-cost checklist before you trust a brochure figure.
         </p>
         <dl className="mt-8 grid gap-3 sm:grid-cols-3">
           <div className="border border-silver bg-surface px-4 py-4">
@@ -73,12 +73,12 @@ export default function ToolsPage() {
 
       <section id="investor-guide" className="page-block space-y-4" style={sectionAnchor}>
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Investor Guide</h2>
-        <p className="body-copy">Private briefings for qualified investors. Unlock once; access stays on this device.</p>
+        <p className="body-copy">Seven short films on buying in the UAE. Unlock once; access stays on this device.</p>
         <MaroonGlassTile href="/guide" index={0} className="max-w-xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75">Private series</p>
           <h3 className="mt-3 font-display text-2xl font-bold text-white">The investor guide</h3>
           <p className="mt-3 text-sm leading-relaxed text-white/80 sm:text-base">
-            Qualify with name, email, and WhatsApp. The series opens after approval — no YouTube embeds on this page.
+            Leave your name, email and WhatsApp number and the films open straight away. Free.
           </p>
           <span className="mt-6 inline-flex text-sm font-semibold text-white transition group-hover:translate-x-1 group-hover:underline">
             Free Guide →

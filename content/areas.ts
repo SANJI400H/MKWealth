@@ -247,20 +247,31 @@ export const areas: Area[] = [
  name: "Hudayriyat Island",
  market: "abu-dhabi",
  status: "published",
- tagline: "Island growth story. Phase delivery and Abu Dhabi resale depth come before any Dubai comparison.",
+ tagline:
+ "Villas, townhouses and apartments by Modon, on a sports and beach island beside central Abu Dhabi.",
  workingNote: PRIORITY,
  morganView:
  "Hudayriyat sits in Morgan’s priority community set for international investors. Treat it as an Abu Dhabi thesis: masterplan timing, payment structure and exit liquidity matter more than brochure lifestyle language.",
  investorProfile:
- "Capital-ready investors diversifying into Abu Dhabi island product with patience for phase delivery.",
+ "Buyers who want a home on an Abu Dhabi island and can wait. Most communities hand over between late 2027 and 2031, so you need cash for the payment plan and no need for early rent.",
  priceContext:
- "Compare within Abu Dhabi island comps and total capital deployed, not Dubai waterfront ticket sizes alone.",
+ "Launch prices run from about AED 2m for an apartment to well over AED 20m for the largest villas. Compare homes in the same community, with the same handover date. A resale price can be far from the launch price, so ask for the original price as well.",
  rentalContext:
- "Model achievable rent and vacancy explicitly; do not import Dubai tourism-rent assumptions blindly.",
- supply: "Phased island supply can cluster, overlay handover calendars against your hold period.",
- infrastructure: "Verify what access and amenity infrastructure is delivered for the phase you buy.",
- risks: ["Phase delivery", "Thinner secondary depth than core Dubai", "Concept premium vs rent"],
- exitConsiderations: "Plan longer holds or clearer exit paths; price discipline at entry is the control.",
+ "We found no handover of new homes on the island yet, so there are no local rents to prove a yield. Treat any yield you are quoted as a guess, and test it with a lower rent and some empty months.",
+ supply:
+ "Modon alone sold 1,700 homes at Golf Estates and 378 at Nawayef Village, and other communities are due in the same years. If many homes finish together, there will be more choice for tenants and buyers.",
+ infrastructure:
+ "The island has a bridge to Al Bateen today. More bridges, tunnels and a coastal highway are planned but not finished. Judge the drive on what exists now.",
+ risks:
+ [
+ "Handover dates can move, and some already differ between Modon's own pages.",
+ "Many homes arrive between 2027 and 2031.",
+ "Fewer resale buyers than in central Dubai.",
+ "Schools, roads and golf may open after the first residents move in.",
+ "Large final payments: up to 75% of the price is due at handover.",
+ ],
+ exitConsiderations:
+ "At Wadeem Gardens and Golf Estates, Modon allows a resale before handover once 20% is paid. Check the rule and fees for your community, and have a plan to pay the final amount if you cannot sell in time.",
  relatedMarketHref: "/invest/abu-dhabi",
  image: "/images/areas/hudayriyat-island.jpg",
  imageAlt: "Hudayriyat Island waterfront at night, Abu Dhabi",

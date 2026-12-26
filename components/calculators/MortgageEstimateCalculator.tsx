@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import DownloadReportButton from "@/components/tools/DownloadReportButton";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
 import { parseDecimal } from "@/lib/calculators/validate";
@@ -170,6 +171,55 @@ export default function MortgageEstimateCalculator() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const buildReport = () => {
+    const s = schedule!;
+    const aed = (n: number) => `AED ${money(n)}`;
+    const loan = priceN - downAmount;
+    return {
+      slug: "mortgage-estimate",
+      title: "Your mortgage estimate report",
+      intro: "Based on the figures you entered in the mortgage calculator. An estimate, not a bank offer.",
+      highlights: [
+        { label: "Monthly payment", value: aed(s.payment) },
+        { label: "Total interest", value: aed(s.totalInterest) },
+        { label: "Total repaid", value: aed(s.totalPaid) },
+      ],
+      sections: [
+        {
+          type: "rows" as const,
+          title: "The loan",
+          rows: [
+            { label: "Buyer", value: residency === "resident" ? "UAE resident" : "Non-resident" },
+            {
+              label: "Property",
+              value: propertyStatus === "off-plan" ? `Off-plan, handover in ${handoverN} months` : "Ready",
+            },
+            { label: "Property price", value: aed(priceN) },
+            { label: `Down payment (${(Math.round(pctN * 10) / 10).toString()}%)`, value: aed(downAmount) },
+            { label: "Loan amount", value: aed(loan), strong: true },
+            { label: "Interest rate", value: `${rateN}%` },
+            { label: "Loan term", value: `${termN} years` },
+          ],
+        },
+        {
+          type: "table" as const,
+          title: `Year by year (${startLabel})`,
+          columns: ["Year", "Paid (AED)", "Interest (AED)", "Principal (AED)", "Balance (AED)"],
+          rows: s.yearsOut.map((year) => [
+            String(year.year),
+            money(year.interest + year.principal),
+            money(year.interest),
+            money(year.principal),
+            money(Math.max(0, loan - year.equity)),
+          ]),
+        },
+      ],
+      notes: [
+        "The rate is assumed to stay the same for the whole term. Rates and loan to value vary by bank and profile. Buying fees are not included.",
+      ],
+    };
+  };
+
   const startLabel = propertyStatus === "off-plan" ? "from handover" : "from drawdown";
 
   return (
@@ -318,7 +368,7 @@ export default function MortgageEstimateCalculator() {
 
             <AmortizationChart years={schedule.yearsOut} startLabel={startLabel} />
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 print:hidden">
               <button type="button" className="min-h-11 px-1 text-sm font-semibold text-maroon hover:underline" onClick={() => setScheduleOpen((open) => !open)}>
                 {scheduleOpen ? "Hide schedule" : "Show amortization schedule"}
               </button>
@@ -332,7 +382,7 @@ export default function MortgageEstimateCalculator() {
 
             {scheduleOpen ? (
               <div>
-                <div className="mb-3 flex gap-2">
+                <div className="mb-3 flex gap-2 print:hidden">
                   <button
                     type="button"
                     className={`rounded-sm border px-3 py-1.5 text-sm ${view === "year" ? "border-ink bg-ink text-paper" : "border-line"}`}
@@ -350,9 +400,9 @@ export default function MortgageEstimateCalculator() {
                     By month
                   </button>
                 </div>
-                <div className="max-h-80 overflow-auto border border-line">
+                <div className="max-h-80 overflow-auto border border-line print:max-h-none print:overflow-visible">
                   <table className="w-full min-w-[32rem] text-left text-sm">
-                    <thead className="sticky top-0 bg-paper">
+                    <thead className="sticky top-0 bg-paper print:static">
                       <tr className="border-b border-line">
                         <th className="px-3 py-2 font-medium">{view === "year" ? "Year" : "Month"}</th>
                         <th className="px-3 py-2 font-medium">Payment</th>
@@ -394,7 +444,8 @@ export default function MortgageEstimateCalculator() {
               Coordination, where relevant, runs through {siteConfig.company}.
             </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <DownloadReportButton build={buildReport} />
               <Link href="/strategy-session" className="btn-primary w-full justify-center sm:w-auto">
                 {siteConfig.cta.strategySession}
               </Link>

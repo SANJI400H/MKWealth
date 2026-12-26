@@ -48,14 +48,14 @@ export default function PaymentTimelineChart({ stages }: { stages: Stage[] }) {
         <desc id="payment-chart-desc">
           Bars show each cash milestone. The line shows cumulative cash outlay.
         </desc>
-        {points.map((point) => {
+        {points.map((point, i) => {
           const barH = (point.amount / (max || 1)) * (innerH * 0.72);
           const barW = Math.min(48, slot * 0.55);
           const x = point.x - barW / 2;
           const y = pad.top + innerH - barH;
           const lineY = pad.top + innerH - (point.cumulative / (total || 1)) * innerH;
           return (
-            <g key={point.label} className="chart-draw">
+            <g key={i} className="chart-draw">
               <rect x={x} y={y} width={barW} height={barH} fill="#681A2B" rx="2">
                 <title>
                   {point.label}: AED {money(point.amount)}. Cumulative AED {money(point.cumulative)}.
@@ -77,8 +77,8 @@ export default function PaymentTimelineChart({ stages }: { stages: Stage[] }) {
         <polyline points={line} fill="none" stroke="#111111" strokeWidth="2" />
       </svg>
       <ul className="mt-2 space-y-1 text-sm text-ink-muted">
-        {points.map((point) => (
-          <li key={point.label} className="flex justify-between gap-4">
+        {points.map((point, i) => (
+          <li key={i} className="flex justify-between gap-4">
             <span>{point.label}</span>
             <span className="text-ink">
               AED {money(point.amount)} · cumulative AED {money(point.cumulative)}

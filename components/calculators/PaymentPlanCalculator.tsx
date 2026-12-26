@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import DownloadReportButton from "@/components/tools/DownloadReportButton";
 import { GatedResults } from "@/components/tools/GatedResults";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -89,6 +90,48 @@ export default function PaymentPlanCalculator() {
     setCompleted(true);
     trackEvent("calculator_complete", { calculator: "payment-plan" });
   }, [completed, result]);
+
+  const buildReport = () => {
+    const r = result!;
+    const aed = (n: number) => `AED ${money(n)}`;
+    let running = 0;
+    return {
+      slug: "payment-plan",
+      title: "Your payment plan report",
+      intro: "Based on the schedule you entered in the payment plan calculator. Check it against the sale contract.",
+      highlights: [
+        { label: "Due at booking", value: aed(r.dueAtBooking) },
+        { label: "Total cash outlay", value: aed(r.totalAmount) },
+        { label: r.shortfall > 0 ? "Shortfall" : "Headroom", value: aed(r.shortfall > 0 ? r.shortfall : r.headroom) },
+      ],
+      sections: [
+        {
+          type: "table" as const,
+          title: "When the cash is due",
+          columns: ["Stage", "Share of price", "Amount (AED)", "Running total (AED)"],
+          rows: r.timeline.map((stage, i) => {
+            running += stage.amount;
+            return [stage.label, `${r.rows[i].pct}%`, money(stage.amount), money(running)];
+          }),
+        },
+        {
+          type: "rows" as const,
+          title: "The totals",
+          rows: [
+            { label: "Purchase price", value: aed(r.price) },
+            { label: "DLD 4% at booking", value: aed(r.dld) },
+            { label: "Oqood registration / admin fees", value: aed(r.admin) },
+            { label: "Total cash outlay", value: aed(r.totalAmount), strong: true },
+            { label: "Cash you have set aside", value: aed(r.cash) },
+            r.shortfall > 0
+              ? { label: "Shortfall", value: aed(r.shortfall), strong: true }
+              : { label: "Headroom", value: aed(r.headroom), strong: true },
+          ],
+        },
+      ],
+      notes: ["DLD and admin fees are added to the first stage. Confirm them with the developer for your unit."],
+    };
+  };
 
   const updateStage = (index: number, patch: Partial<Stage>) => {
     setStages((prev) => prev.map((s, i) => (i === index ? { ...s, ...patch } : s)));
@@ -208,8 +251,8 @@ export default function PaymentPlanCalculator() {
           </p>
           <PaymentTimelineChart stages={result.timeline} />
           <dl className="mt-6 space-y-3 text-sm">
-            {result.rows.map((r) => (
-              <div key={r.label} className="flex justify-between gap-3 border-b border-line/60 py-2 sm:gap-4">
+            {result.rows.map((r, i) => (
+              <div key={i} className="flex justify-between gap-3 border-b border-line/60 py-2 sm:gap-4">
                 <dt className="text-ink-muted">
                   {r.label} ({r.pct}%)
                 </dt>
@@ -251,9 +294,12 @@ export default function PaymentPlanCalculator() {
             DLD and admin fees are illustrative and shown separately from the SPA percentages. Confirm them for your
             transaction.
           </p>
-          <Link href="/strategy-session" className="btn-primary mt-8 inline-flex w-full justify-center sm:w-auto">
-            {siteConfig.cta.strategySession}
-          </Link>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <DownloadReportButton build={buildReport} />
+            <Link href="/strategy-session" className="btn-primary inline-flex w-full justify-center sm:w-auto">
+              {siteConfig.cta.strategySession}
+            </Link>
+          </div>
         </div>
         )}
       </GatedResults>
